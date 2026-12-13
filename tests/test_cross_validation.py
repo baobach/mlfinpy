@@ -171,6 +171,17 @@ class TestCrossValidation(unittest.TestCase):
         else:
             self.fail("ValueError not raised")
 
+    def test_purgedkfold_removes_overlap_before_test_start(self):
+        """The preceding label ends 12 hours into the middle test fold."""
+        starts = pd.date_range("2020-01-01", periods=6, freq="D")
+        info_sets = pd.Series(starts + pd.Timedelta(hours=36), index=starts)
+        dataset = pd.DataFrame({"feat": np.arange(6)}, index=starts)
+        cv = PurgedKFold(n_splits=3, samples_info_sets=info_sets)
+
+        train, test = list(cv.split(dataset))[1]
+        np.testing.assert_array_equal(test, [2, 3])
+        np.testing.assert_array_equal(train, [0, 5])
+
     def test_purgedkfold_03_simple(self):
         """
         Test PurgedKFold class using the ``ml_get_train_times`` method. Get the test range from ``PurgedKFold`` and
@@ -199,7 +210,7 @@ class TestCrossValidation(unittest.TestCase):
             self.log(f"train_times_ret=\n{train_times_ret}")
 
             test_times_gtt = pd.Series(
-                index=[info_sets.iloc[test_indices[0]]],
+                index=[info_sets.index[test_indices[0]]],
                 data=[info_sets.iloc[test_indices[-1]]],
             )
 
@@ -241,24 +252,16 @@ class TestCrossValidation(unittest.TestCase):
             self.log(f"test_times_ret=\n{test_times_ret}")
 
             test_times_gtt = pd.Series(
-                index=[info_sets.iloc[test_indices[0]]],
+                index=[info_sets.index[test_indices[0]]],
                 data=[info_sets.iloc[test_indices[-1]]],
             )
             self.log(f"test_times_gtt=\n{test_times_gtt}")
 
             train_times_gtt = ml_get_train_times(info_sets, test_times_gtt)
 
-            # if test set is at the beginning, drop pct_points_test records from beginning of train dataset
-            if test_times_ret.index[0] == dataset.index[0]:
-                train_times_gtt = train_times_gtt.iloc[pct_points_test:]
-
-            # if test set is in the middle drop pct_points_test records from the end of test set index
-            elif test_times_ret.index[-1] != dataset.index[-1]:
-                last_test_ix = test_times_ret.index.get_loc(test_times_ret.index[-1])
-                to_drop: pd.DatetimeIndex = train_times_gtt.iloc[
-                    last_test_ix + 2 : last_test_ix + 2 + pct_points_test
-                ].index
-                train_times_gtt.drop(to_drop.to_list(), inplace=True)
+            # Apply the embargo to the first training rows after the test interval.
+            after_test = train_times_gtt.index > test_times_ret.iloc[-1]
+            train_times_gtt = train_times_gtt.drop(train_times_gtt.index[after_test][:pct_points_test])
 
             self.log(f"train_times_gtt=\n{train_times_gtt}")
             self.log("-" * 100)

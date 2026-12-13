@@ -120,7 +120,7 @@ class PurgedKFold(KFold):
                 end_ix += embargo
 
             test_times = pd.Series(
-                index=[self.samples_info_sets.iloc[start_ix]], data=[self.samples_info_sets.iloc[end_ix - 1]]
+                index=[self.samples_info_sets.index[start_ix]], data=[self.samples_info_sets.iloc[end_ix - 1]]
             )
             train_times = ml_get_train_times(self.samples_info_sets, test_times)
 
