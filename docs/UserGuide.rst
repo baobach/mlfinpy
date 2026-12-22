@@ -82,8 +82,8 @@ Making time series stationary often requires stationary data transformations, su
 data to create a *stationary* series can come with a cost of losing it's **memory**. The most important characteristic of a
 financial timeseries is lost and the data is no longer hold predictive power.
 
-According to Marcos Lopez de Prado: “If the features are not stationary we cannot map the new observation to a large
-number of known examples”. The method proposed by Marcos Lopez de Prado aims to make data stationary while preserving as much
+According to Marcos López de Prado: “If the features are not stationary we cannot map the new observation to a large
+number of known examples”. The method proposed by Marcos López de Prado aims to make data stationary while preserving as much
 memory as possible, as it’s the memory part that has predictive power.
 
 Fractionally differentiated features approach allows differentiating a time series to the point where the series is stationary,

@@ -1,12 +1,12 @@
 """
-Advances in Financial Machine Learning, Marcos Lopez de Prado.
+Advances in Financial Machine Learning, Marcos López de Prado.
 Chapter 2: Financial Data Structures.
 
 Blueprint for creating time bars.
 
 These financial data structures have better statistical properties when compared to those based on fixed time interval
 sampling. A great paper to read more about this is titled: The Volume Clock: Insights into the high frequency paradigm,
-Lopez de Prado, et al.
+López de Prado, et al.
 """
 
 # Imports
@@ -22,7 +22,7 @@ from mlfinpy.data_structure.base_bars import BaseBars
 class TimeBars(BaseBars):
     """
     Encapsulates the logic for constructing the time bars from Chapter 2 of "Advances in Financial Machine Learning"
-    by Marcos Lopez de Prado. This class is not intended for direct use. Instead, utilize package functions like
+    by Marcos López de Prado. This class is not intended for direct use. Instead, utilize package functions like
     `get_time_bars` to create an instance and construct the time bars.
     """
 
@@ -175,7 +175,7 @@ def get_time_bars(
 
     Notes
     -----
-    Following the paper "The Volume Clock: Insights into the high frequency paradigm" by Lopez de Prado, et al,
+    Following the paper "The Volume Clock: Insights into the high frequency paradigm" by López de Prado, et al,
     it is suggested that using 1/50 of the average daily dollar value, would result in more desirable
     statistical properties.
     """

@@ -1,16 +1,16 @@
 """
-Advances in Financial Machine Learning, Marcos Lopez de Prado
+Advances in Financial Machine Learning, Marcos López de Prado
 Chapter 2: Financial Data Structures
 
 This module contains the functions to help users create structured financial data from raw unstructured data,
 in the form of time, tick, volume, and dollar bars.
 
-These bars are used throughout the text book (Advances in Financial Machine Learning, By Marcos Lopez de Prado, 2018,
+These bars are used throughout the text book (Advances in Financial Machine Learning, By Marcos López de Prado, 2018,
 pg 25) to build the more interesting features for predicting financial time series data.
 
 These financial data structures have better statistical properties when compared to those based on fixed time interval
 sampling. A great paper to read more about this is titled: The Volume Clock: Insights into the high frequency paradigm,
-Lopez de Prado, et al.
+López de Prado, et al.
 
 Many of the projects going forward will require Dollar and Volume bars.
 """
@@ -27,7 +27,7 @@ from mlfinpy.data_structure.base_bars import BaseBars
 class StandardBars(BaseBars):
     """
     Encapsulates the logic for constructing the standard bars from
-    Chapter 2 of "Advances in Financial Machine Learning" by Marcos Lopez de Prado.
+    Chapter 2 of "Advances in Financial Machine Learning" by Marcos López de Prado.
     This class is not intended for direct use. Instead, utilize package functions like `get_dollar_bars`
     to create an instance and construct the standard bars.
     """
@@ -146,7 +146,7 @@ def get_dollar_bars(
 
     Notes
     -----
-    Following the paper "The Volume Clock: Insights into the high frequency paradigm" by Lopez de Prado, et al,
+    Following the paper "The Volume Clock: Insights into the high frequency paradigm" by López de Prado, et al,
     it is suggested that using 1/50 of the average daily dollar value, would result in more
     desirable statistical properties.
     """
@@ -195,7 +195,7 @@ def get_volume_bars(
 
     Notes
     -----
-    Following the paper "The Volume Clock: Insights into the high frequency paradigm" by Lopez de Prado, et al,
+    Following the paper "The Volume Clock: Insights into the high frequency paradigm" by López de Prado, et al,
     it is suggested that using 1/50 of the average daily volume, would result in more desirable statistical properties.
     """
     bars = StandardBars(inform_bar_type="cum_volume", threshold=threshold, batch_size=batch_size)
@@ -242,7 +242,7 @@ def get_tick_bars(
 
     Notes
     -----
-    Following the paper "The Volume Clock: Insights into the high frequency paradigm" by Lopez de Prado, et al,
+    Following the paper "The Volume Clock: Insights into the high frequency paradigm" by López de Prado, et al,
     it is suggested that using 1/50 of the average daily volume, would result in more desirable statistical properties.
     """
     bars = StandardBars(inform_bar_type="cum_ticks", threshold=threshold, batch_size=batch_size)

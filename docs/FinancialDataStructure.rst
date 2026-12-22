@@ -8,6 +8,14 @@ When analyzing financial data, unstructured data sets, in this case tick data, a
 format referred to as bars, where a bar represents a row in a table. mlfinpy implements tick, volume, and dollar bars
 using traditional standard bar methods as well as the less common information driven bars.
 
+.. note::
+   **Underlying Literature**
+
+   The standard bars and the information-driven (imbalance and run) bars on this page follow Chapter 2 of
+   Marcos López de Prado's book:
+
+   - López de Prado, M. (2018), *Advances in Financial Machine Learning*, Wiley.
+
 Standard Bars
 =============
 
@@ -19,7 +27,7 @@ certain threshold is reached and they all result in a time series of Open, High,
 3. Volume bars, are sampled after a fixed number of contracts (volume) has been traded.
 4. Dollar bars, are sampled after a fixed monetary amount has been traded.
 
-These bars are used throughout the text book (Advances in Financial Machine Learning, By Marcos Lopez de Prado, 2018,
+These bars are used throughout the text book (Advances in Financial Machine Learning, By Marcos López de Prado, 2018,
 pg 25) to build the more interesting features for predicting financial time series data.
 
 .. note::

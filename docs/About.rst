@@ -8,7 +8,7 @@ my work, you can visit my `website <https://quantfin.net>`_.
 
 I learn best through hands-on projects. In early 2020, I started self-educating in
 quantitative finance, with a focus on algorithmic trading—a core area of the field.
-After reading *Advances in Financial Machine Learning* by Dr. Marcos Lopez de Prado,
+After reading *Advances in Financial Machine Learning* by Dr. Marcos López de Prado,
 I wanted to implement some of the machine learning techniques presented in the book.
 However, I soon realized that existing frameworks, like Mlfinlab, were closed source
 and inaccessible to the public. While there were forks of the project, the code was outdated

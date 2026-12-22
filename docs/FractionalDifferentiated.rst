@@ -11,9 +11,9 @@ analysis based on the variance of returns, or probability of loss.
 Many supervised learning algorithms have the underlying assumption that the data is stationary. Specifically, in supervised
 learning, one needs to map hitherto unseen observations to a set of labeled examples and determine the label of the new observation.
 
-According to Marcos Lopez de Prado: “If the features are not stationary we cannot map the new observation
+According to Marcos López de Prado: “If the features are not stationary we cannot map the new observation
 to a large number of known examples”. Making time series stationary often requires stationary data transformations,
-such as integer differentiation. These transformations remove memory from the series. The method proposed by Marcos Lopez de Prado aims
+such as integer differentiation. These transformations remove memory from the series. The method proposed by Marcos López de Prado aims
 to make data stationary while preserving as much memory as possible, as it's the memory part that has predictive power.
 
 Fractionally differentiated features approach allows differentiating a time series to the point where the series is
@@ -22,9 +22,10 @@ stationary, but not over differencing such that we lose all predictive power.
 .. note::
    **Underlying Literature**
 
-   The following sources elaborate extensively on the topic:
+   Fractionally differentiated features were introduced by Marcos López de Prado in Chapter 5 of the source below,
+   which describes the motivation behind them and the algorithms in more detail:
 
-   - **Advances in Financial Machine Learning, Chapter 5** *by* Marcos Lopez de Prado. *Describes the motivation behind the Fractionally Differentiated Features and algorithms in more detail*
+   - López de Prado, M. (2018), *Advances in Financial Machine Learning*, Wiley.
 
 
 Fixed-width Window Fracdiff
@@ -87,7 +88,7 @@ The following graph shows a fractionally differenced series plotted over the ori
    :figclass: align-center
    :alt: Fractionally Differentiated Series
 
-   Fractionally differentiated series with a fixed-width window `(Lopez de Prado 2018) <https://papers.ssrn.com/sol3/papers.cfm?abstract_id=3447398>`_
+   Fractionally differentiated series with a fixed-width window `(López de Prado 2018) <https://papers.ssrn.com/sol3/papers.cfm?abstract_id=3447398>`_
 
 .. note::
 
@@ -147,7 +148,7 @@ where the ADF statistic crosses this threshold, the minimum :math:`d` value can 
 The correlation coefficient at a given :math:`d` value can be used to determine the amount of memory
 that was given up to achieve stationarity. (The higher the correlation - the less memory was given up)
 
-According to Lopez de Prado:
+According to López de Prado:
 
 "Virtually all finance papers attempt to recover stationarity by applying an integer
 differentiation :math:`d = 1`, which means that most studies have over-differentiated

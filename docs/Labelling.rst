@@ -161,15 +161,15 @@ bars exhibit high seasonality, as trading behavior may be quite different at the
 informative to apply the same threshold on a non-uniform distribution. Solutions include applying the fixed horizon method to tick or
 volume bars instead of time bars, using data sampled at the same time every day (e.g. closing prices) or inputting a dynamic threshold
 as a pd.Series corresponding to the timestamps in the dataset. However, the fixed horizon method will always fail to capture information
-about the path of the prices [Lopez de Prado, 2018].
+about the path of the prices [López de Prado, 2018].
 
 .. note::
    **Underlying Literature**
 
    The following sources describe this method in more detail:
 
-   - **Advances in Financial Machine Learning, Chapter 3.2** *by* Marcos Lopez de Prado (p. 43-44).
-   - **Machine Learning for Asset Managers, Chapter 5.2** *by* Marcos Lopez de Prado (p. 65-66).
+   - **Advances in Financial Machine Learning, Chapter 3.2** *by* Marcos López de Prado (p. 43-44).
+   - **Machine Learning for Asset Managers, Chapter 5.2** *by* Marcos López de Prado (p. 65-66).
 
 
 Implementation
@@ -421,7 +421,7 @@ Trend Scanning
    :scale: 100 %
    :align: center
 
-Trend Scanning is both a classification and regression labeling technique introduced by Marcos Lopez de Prado in the
+Trend Scanning is both a classification and regression labeling technique introduced by Marcos López de Prado in the
 following lecture slides: `Advances in Financial Machine Learning, Lecture 3/10`_, and again in his text book `Machine Learning for Asset Managers`_.
 
 .. _Advances in Financial Machine Learning, Lecture 3/10: https://papers.ssrn.com/sol3/papers.cfm?abstract_id=3257419

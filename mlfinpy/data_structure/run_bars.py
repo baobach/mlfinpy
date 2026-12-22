@@ -1,16 +1,16 @@
 """
-Advances in Financial Machine Learning, Marcos Lopez de Prado
+Advances in Financial Machine Learning, Marcos López de Prado
 Chapter 2: Financial Data Structures
 
 This module contains the functions to help users create structured financial data from raw unstructured data,
 in the form of tick, volume, and dollar run bars.
 
-These bars are used throughout the text book (Advances in Financial Machine Learning, By Marcos Lopez de Prado, 2018,
+These bars are used throughout the text book (Advances in Financial Machine Learning, By Marcos López de Prado, 2018,
 pg 31) to build the more interesting features for predicting financial time series data.
 
 These financial data structures have better statistical properties when compared to those based on fixed time interval
 sampling. A great paper to read more about this is titled: The Volume Clock: Insights into the high frequency paradigm,
-Lopez de Prado, et al. These ideas are then extended in another paper: Flow toxicity and liquidity
+López de Prado, et al. These ideas are then extended in another paper: Flow toxicity and liquidity
 in a high-frequency world.
 
 We have introduced two types of run bars: with expected number of tick defined through EMA (book implementation) and
@@ -33,7 +33,7 @@ from mlfinpy.util.fast_ewma import ewma
 class EMARunBars(BaseRunBars):
     """
     Encapsulates the logic for constructing the run bars from chapter 2 of
-    "Advances in Financial Machine Learning" by Marcos Lopez de Prado. This class is not
+    "Advances in Financial Machine Learning" by Marcos López de Prado. This class is not
     intended for direct use. Instead, utilize package functions like `get_ema_dollar_run_bars`
     to create an instance and construct the run bars.
     """
@@ -96,7 +96,7 @@ class EMARunBars(BaseRunBars):
 class ConstRunBars(BaseRunBars):
     """
     Encapsulates the logic for constructing the run bars with fixed expected number of ticks from chapter 2 of
-    "Advances in Financial Machine Learning" by Marcos Lopez de Prado. This class is not
+    "Advances in Financial Machine Learning" by Marcos López de Prado. This class is not
     intended for direct use. Instead, utilize package functions like `get_const_dollar_imbalance_bars`
     to create an instance and construct the run bars.
     """

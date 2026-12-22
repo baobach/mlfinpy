@@ -11,6 +11,14 @@ the return from the event to some event horizon, say a day.
 The core idea is that labeling every trading day is a fools errand, researchers should instead focus on forecasting specific
 market anomalies or how the market moves after an event.
 
+.. note::
+   **Underlying Literature**
+
+   Event-based sampling and the symmetric CUSUM filter on this page were introduced by Marcos López de Prado in
+   Chapter 2 of:
+
+   - López de Prado, M. (2018), *Advances in Financial Machine Learning*, Wiley.
+
 .. tip::
    * If you focus on forecasting the direction of the next days move using daily OHLC data, for each and every day, then you have
      an ultra high likelihood of failure.
