@@ -45,9 +45,9 @@ Packages and files
    * - ``datasets``
      - ``dataset``
      - package
-   * - ``features.fracdiff``
+   * - ``features.fracdiff`` (also the top-level alias ``mlfinlab.fracdiff``)
      - ``util.frac_diff``
-     - package
+     - moved
    * - ``util.misc``
      - ``util.helper``
      - file
@@ -65,9 +65,6 @@ Functions and classes
    * - ``labeling.apply_pt_sl_on_t1(close, events, pt_sl, molecule)``
      - ``labeling.triple_barriers(close, events, pt_sl, molecule)``
      - renamed
-   * - ``data_structures.base_bars._crop_data_frame_in_batches``
-     - ``util.helper.crop_data_frame_in_batches``
-     - moved
 
 Parameters
 ==========
@@ -121,7 +118,7 @@ Within existing modules:
 Exported by the reference but not by mlfinpy (Phase 3):
 
 * ``PurgedKFold`` from ``mlfinpy.cross_validation``
-* ``plot_min_ffd`` from ``mlfinpy.util``
+* ``plot_min_ffd``: exported by the reference from ``features``; mlfinpy should export it from ``mlfinpy.util``
 * ``bet_sizing``, ``cross_validation``, ``ensemble``, ``structural_breaks`` from the top-level ``mlfinpy`` package
 
 Whole packages: ``feature_importance``, ``backtest_statistics``, ``portfolio_optimization``,

@@ -79,27 +79,28 @@ Work runs one phase at a time. Every item is a GitHub issue and lands through a 
 Phase 1: Development pipeline
 -----------------------------
 
-Issue and PR templates, contributor guide, CI triggers, branch protection, labels and milestones.
+Issue and PR templates, contributor guide, CI triggers, branch protection, labels and milestones (#17, #19).
 
 Phase 2: Test migration
 -----------------------
 
-* Existing modules: port the 4 missing reference cases (combinatorial purged CV, ``plot_min_ffd``) and the dynamic
+* Existing modules (#21): port the 4 missing reference cases (combinatorial purged CV, ``plot_min_ffd``) and the dynamic
   threshold assertions; make tests write to temporary directories; seed random generators.
-* Missing modules: add their suites as pending tests (``pytest.importorskip``), adapted to current pandas and
+* Missing modules (#22): add their suites as pending tests (``pytest.importorskip``), adapted to current pandas and
   scikit-learn (for example, no ``load_boston`` or ``base_estimator``), with the six small fixtures they need.
   Each suite switches on when its module lands.
 
 Phase 3: Fix the current modules
 --------------------------------
 
-* Open issues: #14 (scikit-learn ``ensure_all_finite``), #5 (missing volume), #6 (dynamic threshold), #4 (asymmetric
-  barriers).
-* Cross-validation: one embargo parameter name for both splitters; replace positional indexing on a ``DatetimeIndex``
+* Packaging: ``import mlfinpy`` fails after ``pip install mlfinpy`` because scikit-learn is declared as an optional
+  extra (#27); keep the 66.7 MB tick sample out of the wheel (#26).
+* Open issues: #14 (scikit-learn ``ensure_all_finite``), #5 (missing volume values), #6 (dynamic threshold), #4
+  (asymmetric barriers).
+* Cross-validation (#23): one embargo parameter name for both splitters; replace positional indexing on a ``DatetimeIndex``
   in ``CombinatorialPurgedKFold``; export ``PurgedKFold``.
-* Exports: ``plot_min_ffd`` from ``mlfinpy.util``; import every subpackage from ``mlfinpy``.
-* Documentation pages for bet sizing, cross-validation, ensemble and structural breaks.
-* Packaging: keep the 66.7 MB tick sample out of the wheel.
+* Exports (#24): ``plot_min_ffd`` from ``mlfinpy.util``; import every subpackage from ``mlfinpy``.
+* Documentation pages for bet sizing, cross-validation, ensemble and structural breaks (#25).
 
 Phase 4: Modules, one at a time
 -------------------------------
