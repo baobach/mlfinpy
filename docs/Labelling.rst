@@ -17,6 +17,14 @@ majority of our users make use of the following labeling schemes (in a classific
     * Triple-Barrier and Meta-labeling
     * Trend Scanning
 
+.. tip::
+   **Underlying Literature**
+
+   The fixed horizon, triple-barrier and meta-labeling methods on this page follow Chapter 3 of Marcos López de Prado's
+   book, and trend scanning was introduced in his later work (see the Trend Scanning section):
+
+   - López de Prado, M. (2018), *Advances in Financial Machine Learning*, Wiley.
+
 .. _labelling-raw_returns:
 
 Raw Returns
