@@ -6,6 +6,7 @@ import math
 import os
 import unittest
 
+import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 
@@ -14,6 +15,7 @@ from mlfinpy.util.frac_diff import (
     frac_diff_ffd,
     get_weights,
     get_weights_ffd,
+    plot_min_ffd,
 )
 
 
@@ -98,3 +100,37 @@ class TestFractionalDifferentiation(unittest.TestCase):
             self.assertTrue(
                 isinstance(fd_series["close"].iloc[0], np.float64) and math.isnan(fd_series["close"].iloc[0])
             )
+
+    def test_plot_min_ffd(self):
+        """
+        Assert that the plot for min ffd is correct.
+
+        Testing is based on the correlation between the original series (d=0)
+        and the differentiated series. The sample is downsampled to daily
+        observations inside plot_min_ffd, so the 11 ADF fits run on a short
+        series. Expected values come from the reference test suite.
+        """
+        data_series = self.data["close"].to_frame()
+
+        expected_correlation = np.array(
+            [
+                [0, 1],
+                [0.1, 0.99295323],
+                [0.2, 0.97712122],
+                [0.3, 0.95098824],
+                [0.4, 0.91422650],
+                [0.5, 0.86412240],
+                [0.6, 0.80909555],
+                [0.7, 0.76457507],
+                [0.8, 0.67228154],
+                [0.9, 0.62583193],
+                [1.0, 0.51058195],
+            ]
+        )
+
+        # Obtaining a plot for min ffd
+        plot = plot_min_ffd(data_series)
+        self.addCleanup(plt.close, plot.get_figure())
+        correlation = plot.lines[0].get_xydata()
+
+        np.testing.assert_allclose(correlation, expected_correlation)

@@ -22,6 +22,8 @@ jobs:
       OPENBLAS_NUM_THREADS: "1"
       OMP_NUM_THREADS: "1"
       MKL_NUM_THREADS: "1"
+      # Headless matplotlib backend for plotting tests (e.g. plot_min_ffd).
+      MPLBACKEND: "Agg"
 
     # Define job steps
     steps:
