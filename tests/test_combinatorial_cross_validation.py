@@ -40,6 +40,14 @@ def info_sets():
     return pd.Series(index + pd.Timedelta("2D"), index=index)
 
 
+def _two_labels_per_bar(bars, span):
+    """
+    Two labels start at every bar and end ``span`` later, so ``get_loc`` returns a slice for every label start.
+    """
+    index = bars.repeat(2)
+    return pd.Series(index + span, index=index)
+
+
 def _assert_disjoint(splits):
     for train, test in splits:
         assert np.intersect1d(train, test).size == 0
@@ -139,36 +147,39 @@ def test_purge_and_embargo(info_sets):
     raises=(FutureWarning, KeyError),  # pandas 2.2 deprecation; pandas 3 treats the integer key as a label
     reason="#23 problem 2: positional Series[int] lookups on a DatetimeIndex (combinatorial.py:157,164,166)",
 )
-def test_split_uses_no_positional_label_lookup(info_sets):
+def test_split_uses_no_positional_label_lookup():
     """
     split must not rely on Series.__getitem__ with integer keys on a DatetimeIndex.
+
+    Two labels start at every bar, so get_loc returns slices and problem 3 is not reached. Split 0 tests positions
+    0-33 (bars 0-16, last label ends at bar 18) and purges positions 34-37 (bars 17-18).
     """
-    cv_gen = CombinatorialPurgedKFold(n_splits=6, n_test_splits=2, samples_info_sets=info_sets)
-    train, test = next(iter(cv_gen.split(info_sets)))
+    samples_info_sets = _two_labels_per_bar(pd.date_range(start="2019-01-01", periods=50, freq="D"), pd.Timedelta("2D"))
+    cv_gen = CombinatorialPurgedKFold(n_splits=6, n_test_splits=2, samples_info_sets=samples_info_sets)
+    train, test = next(iter(cv_gen.split(samples_info_sets)))
 
     np.testing.assert_array_equal(test, np.arange(0, 34))
-    np.testing.assert_array_equal(train, np.arange(36, 100))
+    np.testing.assert_array_equal(train, np.arange(38, 100))
 
 
 @pytest.mark.xfail(
     strict=True,
     raises=KeyError,
-    reason="#23 problem 2: positional Series[int] lookups fail on an integer index not starting at 0 "
-    "(also needs problem 3)",
+    reason="#23 problem 2: positional Series[int] lookups fail on an integer index not starting at 0",
 )
 def test_split_integer_index_not_starting_at_zero():
     """
-    Labels indexed by bar number 1000-1099, each ending two bars later; split 0 matches the date-indexed case.
+    Labels indexed by bar number 1000-1049, two per bar, each ending two bars later; same splits as the date case.
     """
-    index = pd.RangeIndex(1000, 1100)
-    samples_info_sets = pd.Series(index + 2, index=index)
+    samples_info_sets = _two_labels_per_bar(pd.RangeIndex(1000, 1050), 2)
     cv_gen = CombinatorialPurgedKFold(n_splits=6, n_test_splits=2, samples_info_sets=samples_info_sets)
     train, test = next(iter(cv_gen.split(samples_info_sets)))
 
     np.testing.assert_array_equal(test, np.arange(0, 34))
-    np.testing.assert_array_equal(train, np.arange(36, 100))
+    np.testing.assert_array_equal(train, np.arange(38, 100))
 
 
+@pytest.mark.filterwarnings("ignore:Series.__getitem__ treating keys as positions:FutureWarning")
 @pytest.mark.xfail(
     strict=True,
     raises=ValueError,
@@ -179,9 +190,9 @@ def test_split_generator_can_be_exhausted():
     list(split(X)) returns all 15 splits.
 
     Two labels start at every bar, so get_loc returns equal-length slices and problems 3 and 6 are not reached.
+    The problem 2 deprecation warning is ignored here only; the problem 2 tests pin it.
     """
-    index = pd.date_range(start="2019-01-01", periods=50, freq="D").repeat(2)
-    samples_info_sets = pd.Series(index + pd.Timedelta("2D"), index=index)
+    samples_info_sets = _two_labels_per_bar(pd.date_range(start="2019-01-01", periods=50, freq="D"), pd.Timedelta("2D"))
     cv_gen = CombinatorialPurgedKFold(n_splits=6, n_test_splits=2, samples_info_sets=samples_info_sets)
     splits = list(cv_gen.split(samples_info_sets))
 
@@ -194,18 +205,21 @@ def test_split_generator_can_be_exhausted():
     raises=ValueError,
     reason="#23 problem 6: _fill_backtest_paths receives the unconcatenated per-label list (ragged np.array)",
 )
-def test_backtest_paths_hold_split_train_indices(info_sets):
+def test_backtest_paths_hold_split_train_indices():
     """
     After the first split, both path elements it tests hold its 1-D train indices.
 
-    The last two labels start at the same bar, so get_loc returns a mix of integers and a slice.
+    Two labels start at every bar and three at the last one (101 labels), so get_loc returns slices of unequal
+    length and problem 3 is not reached. Split 0 tests positions 0-33 and purges 34-37.
     """
-    index = info_sets.index[:99].append(info_sets.index[98:99])
+    index = pd.date_range(start="2019-01-01", periods=50, freq="D").repeat(2)
+    index = index.append(index[-1:])
     samples_info_sets = pd.Series(index + pd.Timedelta("2D"), index=index)
     cv_gen = CombinatorialPurgedKFold(n_splits=6, n_test_splits=2, samples_info_sets=samples_info_sets)
-    train, _ = next(iter(cv_gen.split(samples_info_sets)))
+    train, test = next(iter(cv_gen.split(samples_info_sets)))
 
-    np.testing.assert_array_equal(train, np.arange(36, 100))
+    np.testing.assert_array_equal(test, np.arange(0, 34))
+    np.testing.assert_array_equal(train, np.arange(38, 101))
     np.testing.assert_array_equal(cv_gen.backtest_paths[0][0]["train"], train)
     np.testing.assert_array_equal(cv_gen.backtest_paths[0][1]["train"], train)
 
