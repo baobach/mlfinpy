@@ -108,3 +108,18 @@ ENV/
 .vscode/
 .idea/
 mlfinpy/dataset/data/SP.csv
+
+# AI coding agents (never commit)
+CLAUDE.md
+CLAUDE.local.md
+.claude/
+AGENTS.md
+GEMINI.md
+.gemini/
+.codex/
+.cursor/
+.cursorrules
+.windsurfrules
+.aider*
+.github/copilot-instructions.md
+.continue/
