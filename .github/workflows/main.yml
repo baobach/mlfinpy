@@ -2,12 +2,26 @@ name: ci-cd
 
 on: [push, pull_request]
 
+# Cancel superseded runs on the same branch/PR; never cancel tag (release) runs.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ !startsWith(github.ref, 'refs/tags/') }}
+
 jobs:
   test:
     # Set up operating system
     runs-on: ubuntu-latest
 
     name: Test 📦 and build 📝
+    timeout-minutes: 30
+
+    # mp_pandas_obj spawns several worker processes; letting each one also run a
+    # multi-threaded BLAS pool oversubscribes the runner's cores and makes the
+    # SADF tests crawl. One BLAS thread per process keeps the suite fast.
+    env:
+      OPENBLAS_NUM_THREADS: "1"
+      OMP_NUM_THREADS: "1"
+      MKL_NUM_THREADS: "1"
 
     # Define job steps
     steps:
@@ -26,7 +40,7 @@ jobs:
         run: poetry install
 
       - name: Test with pytest
-        run: poetry run pytest tests/ --cov=mlfinpy --cov-report=xml
+        run: poetry run pytest tests/ --cov=mlfinpy --cov-report=xml --durations=10
 
       - name: Use Codecov to track coverage
         uses: codecov/codecov-action@v4
