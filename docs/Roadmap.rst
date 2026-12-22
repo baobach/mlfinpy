@@ -127,6 +127,10 @@ Changelog
 - Fix ``import mlfinpy`` after ``pip install mlfinpy``: scikit-learn is now a required dependency instead of the
   ``optionals`` extra, which is removed (#27).
 - CI: build the wheel, install it into a clean virtualenv without extras and import every subpackage.
+- Fix ``SequentiallyBootstrappedBaggingClassifier`` and ``SequentiallyBootstrappedBaggingRegressor`` on
+  scikit-learn >= 1.6, which renamed the ``check_X_y`` argument ``force_all_finite`` to ``ensure_all_finite``;
+  scikit-learn 1.5 is still supported (#14).
+- CI: run the test suite with the newest dependency versions that ``pyproject.toml`` allows, next to the locked ones.
 
 0.1.3
 -----

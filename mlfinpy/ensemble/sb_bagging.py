@@ -2,6 +2,7 @@
 Implementation of Sequentially Bootstrapped Bagging Classifier using sklearn's library as base class.
 """
 
+import inspect
 import itertools
 import numbers
 from abc import ABCMeta, abstractmethod
@@ -28,6 +29,27 @@ from sklearn.utils.validation import has_fit_parameter
 from mlfinpy.sampling.bootstrapping import get_ind_matrix, seq_bootstrap
 
 MAX_INT = np.iinfo(np.int32).max
+
+# scikit-learn 1.6 renamed ``force_all_finite`` to ``ensure_all_finite`` in the input validators and later releases
+# removed the old name (#14). Pick whichever keyword the installed version accepts.
+_ALL_FINITE_KWARG = (
+    "ensure_all_finite" if "ensure_all_finite" in inspect.signature(check_X_y).parameters else "force_all_finite"
+)
+
+
+def _allow_non_finite():
+    """
+    Keyword arguments that let ``check_X_y`` accept NaN and infinite values on any supported scikit-learn version.
+
+    scikit-learn < 1.6 names the argument ``force_all_finite``; scikit-learn >= 1.6 names it ``ensure_all_finite``
+    and later releases drop the old name.
+
+    Returns
+    -------
+    dict
+        ``{"ensure_all_finite": False}`` or ``{"force_all_finite": False}``, depending on the installed version.
+    """
+    return {_ALL_FINITE_KWARG: False}
 
 
 # pylint: disable=too-many-ancestors
@@ -231,7 +253,7 @@ class SequentiallyBootstrappedBaseBagging(BaseBagging, metaclass=ABCMeta):
         subsampled_ind_mat = self.ind_mat[:, self.timestamp_int_index_mapping.loc[self.X_time_index]]
 
         # Convert data (X is required to be 2d and indexable)
-        X, y = check_X_y(X, y, ["csr", "csc"], dtype=None, force_all_finite=False, multi_output=True)
+        X, y = check_X_y(X, y, ["csr", "csc"], dtype=None, multi_output=True, **_allow_non_finite())
         if sample_weight is not None:
             sample_weight = check_array(sample_weight, ensure_2d=False)
             check_consistent_length(y, sample_weight)
