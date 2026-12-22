@@ -213,6 +213,7 @@ Contents
 
    FAQ
    Roadmap
+   ApiMapping
    Contributing
    About
 
