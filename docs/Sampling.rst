@@ -8,7 +8,7 @@ In financial machine learning, samples are not independent. For the most part, t
 assume that samples are IID, in the case of financial machine learning samples are neither identically distributed nor
 independent. In this section we will tackle the problem of samples dependency.
 
-.. tip::
+.. note::
    **Underlying Literature**
 
    Sample uniqueness, sequential bootstrapping and the sample weighting methods on this page were introduced by

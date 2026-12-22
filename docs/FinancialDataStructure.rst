@@ -22,7 +22,7 @@ certain threshold is reached and they all result in a time series of Open, High,
 These bars are used throughout the text book (Advances in Financial Machine Learning, By Marcos Lopez de Prado, 2018,
 pg 25) to build the more interesting features for predicting financial time series data.
 
-.. tip::
+.. note::
    A fundamental paper that you need to read to have a better grasp on these concepts is:
    `Easley, David, Marcos M. López de Prado, and Maureen O’Hara. "The volume clock: Insights into the high-frequency
    paradigm." The Journal of Portfolio Management 39.1 (2012): 19-29. <https://jpm.pm-research.com/content/39/1/19.abstract>`_

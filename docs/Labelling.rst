@@ -17,7 +17,7 @@ majority of our users make use of the following labeling schemes (in a classific
     * Triple-Barrier and Meta-labeling
     * Trend Scanning
 
-.. tip::
+.. note::
    **Underlying Literature**
 
    The fixed horizon, triple-barrier and meta-labeling methods on this page follow Chapter 3 of Marcos López de Prado's
@@ -163,7 +163,7 @@ volume bars instead of time bars, using data sampled at the same time every day 
 as a pd.Series corresponding to the timestamps in the dataset. However, the fixed horizon method will always fail to capture information
 about the path of the prices [Lopez de Prado, 2018].
 
-.. tip::
+.. note::
    **Underlying Literature**
 
    The following sources describe this method in more detail:
@@ -222,7 +222,7 @@ The primary labeling method used in financial academia is the fixed-time horizon
 has many faults which are remedied by the triple-barrier method discussed below. The triple-barrier method can be
 extended to incorporate meta-labeling which will also be demonstrated and discussed below.
 
-.. tip::
+.. note::
    **Underlying Literature**
 
    The triple-barrier method and meta-labeling were introduced by Marcos López de Prado in Chapter 3 of:

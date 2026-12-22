@@ -19,7 +19,7 @@ to make data stationary while preserving as much memory as possible, as it's the
 Fractionally differentiated features approach allows differentiating a time series to the point where the series is
 stationary, but not over differencing such that we lose all predictive power.
 
-.. tip::
+.. note::
    **Underlying Literature**
 
    The following sources elaborate extensively on the topic:
@@ -89,7 +89,7 @@ The following graph shows a fractionally differenced series plotted over the ori
 
    Fractionally differentiated series with a fixed-width window `(Lopez de Prado 2018) <https://papers.ssrn.com/sol3/papers.cfm?abstract_id=3447398>`_
 
-.. tip::
+.. note::
 
    A deeper analysis of the problem and the tests of the method on various futures is available in the
    **Chapter 5 of Advances in Financial Machine Learning**.
