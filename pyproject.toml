@@ -1,6 +1,6 @@
 [tool.poetry]
 name = "mlfinpy"
-version = "0.1.2"
+version = "0.1.3"
 description = "Mlfin.py is an Advance Machine Learning toolbox for financial applications."
 license = "MIT"
 authors = ["Robert Bach <robert@quantfin.net>"]
@@ -18,9 +18,6 @@ classifiers=[
         "Operating System :: OS Independent",
         "Programming Language :: Python :: 3.12",
         "Programming Language :: Python :: 3.11",
-        "Programming Language :: Python :: 3.10",
-        "Programming Language :: Python :: 3.9",
-        "Programming Language :: Python :: 3.8",
         "Programming Language :: Python :: 3 :: Only",
         "Topic :: Office/Business :: Financial",
         "Topic :: Office/Business :: Financial :: Investment",
