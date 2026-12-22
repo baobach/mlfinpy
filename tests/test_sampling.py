@@ -104,8 +104,13 @@ class TestSampling(unittest.TestCase):
         self.assertTrue(bool((ind_mat[4:7, 2] == np.ones(3)).all()) is True)
         self.assertTrue(bool((ind_mat[14:, 6] == np.zeros(8)).all()) is True)
 
-        bootstrapped_samples = seq_bootstrap(ind_mat, compare=False, verbose=True, warmup_samples=None)
-        bootstrapped_samples_1000 = seq_bootstrap(ind_mat, compare=True, sample_length=100)
+        # Seeded generator: the default RandomState() in seq_bootstrap is shared across calls
+        rng = np.random.RandomState(42)
+
+        bootstrapped_samples = seq_bootstrap(
+            ind_mat, compare=False, verbose=True, warmup_samples=None, random_state=rng
+        )
+        bootstrapped_samples_1000 = seq_bootstrap(ind_mat, compare=True, sample_length=100, random_state=rng)
         self.assertTrue(len(bootstrapped_samples) == self.samples_info_sets.shape[0])
         self.assertTrue(len(bootstrapped_samples_1000) == 100)
 
@@ -116,14 +121,15 @@ class TestSampling(unittest.TestCase):
         ind_mat.loc[:, 2] = [0, 0, 0, 0, 1, 1]
         ind_mat = ind_mat.values
 
-        seq_bootstrap(ind_mat, sample_length=3, verbose=True, warmup_samples=[1])  # Show printed probabilities
+        # Show printed probabilities
+        seq_bootstrap(ind_mat, sample_length=3, verbose=True, warmup_samples=[1], random_state=rng)
 
         # Perform Monte-Carlo test
         standard_unq_array = np.zeros(1000) * np.nan
         seq_unq_array = np.zeros(1000) * np.nan
         for i in range(0, 1000):
-            bootstrapped_samples = seq_bootstrap(ind_mat, sample_length=3)
-            random_samples = np.random.choice(ind_mat.shape[1], size=3)
+            bootstrapped_samples = seq_bootstrap(ind_mat, sample_length=3, random_state=rng)
+            random_samples = rng.choice(ind_mat.shape[1], size=3)
 
             random_unq = get_ind_mat_average_uniqueness(ind_mat[:, random_samples])
             sequential_unq = get_ind_mat_average_uniqueness(ind_mat[:, bootstrapped_samples])
@@ -133,6 +139,17 @@ class TestSampling(unittest.TestCase):
 
         self.assertTrue(np.mean(seq_unq_array) >= np.mean(standard_unq_array))
         self.assertTrue(np.median(seq_unq_array) >= np.median(standard_unq_array))
+
+    def test_seq_bootstrap_random_state(self):
+        """
+        Test that seq_bootstrap draws are reproducible for a given random_state
+        """
+        ind_mat = get_ind_matrix(self.samples_info_sets.t1, self.price_bars)
+
+        first = seq_bootstrap(ind_mat, sample_length=50, random_state=np.random.RandomState(7))
+        second = seq_bootstrap(ind_mat, sample_length=50, random_state=np.random.RandomState(7))
+
+        self.assertEqual(first, second)
 
     def test_get_ind_mat_av_uniqueness(self):
         """
