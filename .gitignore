@@ -109,6 +109,9 @@ ENV/
 .idea/
 mlfinpy/dataset/data/SP.csv
 
+# uv (the project is locked with poetry.lock)
+uv.lock
+
 # AI coding agents (never commit)
 CLAUDE.md
 CLAUDE.local.md
