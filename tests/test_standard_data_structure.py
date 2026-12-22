@@ -145,7 +145,7 @@ class TestDataStructures(unittest.TestCase):
         change_points = [0, 40, 80][: len(values)]
         return pd.Series(values, index=tick_times.iloc[change_points].values)
 
-    @pytest.mark.xfail(strict=True, reason="#6 dynamic thresholds not supported")
+    @pytest.mark.xfail(strict=True, raises=ValueError, reason="#6 dynamic thresholds not supported")
     def test_dollar_bars_dynamic_threshold(self):
         """
         Tests dollar bars with a dynamic (pd.Series) threshold.
@@ -171,7 +171,7 @@ class TestDataStructures(unittest.TestCase):
         self.assertTrue(df_dynamic.shape == (14, 10))
         self.assertTrue(df_low.shape == (99, 10))
 
-    @pytest.mark.xfail(strict=True, reason="#6 dynamic thresholds not supported")
+    @pytest.mark.xfail(strict=True, raises=ValueError, reason="#6 dynamic thresholds not supported")
     def test_volume_bars_dynamic_threshold(self):
         """
         Tests volume bars with a dynamic (pd.Series) threshold.
@@ -196,7 +196,7 @@ class TestDataStructures(unittest.TestCase):
         self.assertTrue(df_dynamic.shape == (20, 10))
         self.assertTrue(df_low.shape == (32, 10))
 
-    @pytest.mark.xfail(strict=True, reason="#6 dynamic thresholds not supported")
+    @pytest.mark.xfail(strict=True, raises=ValueError, reason="#6 dynamic thresholds not supported")
     def test_tick_bars_dynamic_threshold(self):
         """
         Tests tick bars with a dynamic (pd.Series) threshold.
