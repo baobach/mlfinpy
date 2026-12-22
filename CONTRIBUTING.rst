@@ -4,134 +4,106 @@
 Contributing
 ============
 
-Contributions are welcome, and they are greatly appreciated! Every little bit
-helps, and credit will always be given.
+Contributions are welcome. This page describes how work moves through the project, from an issue to a release.
 
-You can contribute in many ways:
+Bugs and feature requests go to https://github.com/baobach/mlfinpy/issues, using the issue forms.
 
-Types of Contributions
+Workflow
+--------
+
+Every change, including documentation and CI, follows the same path:
+
+1. **Issue.** Open or pick an issue that states the goal. Module ports use the *Module / feature* form; it records
+   the literature source, the public API and its mapping to the reference structure, and the test plan.
+2. **Branch.** Branch from ``main`` as ``<type>/<issue>-<slug>``, for example ``feat/21-feature-importance`` or
+   ``fix/14-sklearn-ensure-all-finite``. Types: ``feat``, ``fix``, ``test``, ``docs``, ``ci``, ``build``,
+   ``refactor``, ``chore``, ``release``.
+3. **Tests first.** The first commits add or enable the tests that describe the change, and they fail before the
+   implementation exists. See *Test-first development* below.
+4. **Pull request.** Open a PR that uses the template, links the issue (``Closes #<n>``) and shows the test-first
+   evidence. CI must pass.
+5. **Review.** At least one review pass, then approval by the project lead (see ``.github/CODEOWNERS``). Only the
+   project lead merges, or asks for the merge.
+6. **Merge.** PRs are merged with a merge commit; the branch is deleted on merge. ``main`` is protected and does
+   not accept direct pushes.
+
+Commit messages follow `Conventional Commits <https://www.conventionalcommits.org/>`_: ``<type>: <summary>``, with a
+body that explains *why* and a reference to the issue (``Refs #<n>`` or ``Closes #<n>``).
+
+Development setup
+-----------------
+
+The project uses `uv <https://docs.astral.sh/uv/>`_ (Poetry also works with ``pyproject.toml``)::
+
+    $ git clone git@github.com:baobach/mlfinpy.git
+    $ cd mlfinpy
+    $ uv venv --python 3.11
+    $ uv pip install -e ".[optionals]" "scikit-learn==1.5.2" pytest pytest-cov pre-commit
+    $ pre-commit install
+
+``.[optionals]`` installs scikit-learn, which the package currently needs at import time (#27). scikit-learn is pinned
+to the version in ``poetry.lock`` until #14 is fixed; newer versions fail the ensemble tests.
+
+Run the tests with single-threaded BLAS. Several functions run their work in parallel processes through
+``mp_pandas_obj``; letting every process also start a multi-threaded BLAS pool oversubscribes the CPU and can make the
+structural-break tests stall::
+
+    $ OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 uv run pytest tests/
+    $ OPENBLAS_NUM_THREADS=1 uv run pytest tests/test_labels.py::TestChapter3::test_triple_barrier_events
+
+Build the documentation::
+
+    $ uv pip install sphinx furo
+    $ uv run make html --directory docs/
+
+Style: ``black`` and ``flake8`` with a 120 character line length, ``isort`` with the black profile (all run by
+``pre-commit``). Docstrings use the NumPy format.
+
+Test-first development
 ----------------------
 
-Report Bugs
-~~~~~~~~~~~
+* Bug fixes start with a regression test that reproduces the issue.
+* New modules start with their test suite. Tests for a module that does not exist yet begin with
+  ``pytest.importorskip("mlfinpy.<module>")``, so CI reports them as skipped (``pytest -ra`` lists the reason) instead
+  of failing. When the implementation PR adds the module, the suite runs automatically.
+* Fixtures live in ``tests/test_data/``. Keep them small; seed every random generator.
+* Expected values must come from the literature (book snippets, papers) or a documented independent calculation.
 
-Report bugs at https://github.com/baobach/mlfinpy/issues.
+Implementing methods
+--------------------
 
-If you are reporting a bug, please include:
+* The implementation follows the literature: name the book, chapter and snippet (or paper) in the module and function
+  docstrings, and cite it on the documentation page.
+* The mlfinlab reference fork (https://github.com/baobach/mlfinlab-refence) is used only for overall package
+  structure, public API names and test cases. The logic is written for mlfinpy.
+* When a public name is ported from the reference or renamed, record it in the API mapping.
+* Export the public API in the subpackage ``__init__.py`` and add an ``autofunction``/``autoclass`` entry to its
+  documentation page.
 
-* Your operating system name and version.
-* Any details about your local setup that might be helpful in troubleshooting.
-* Detailed steps to reproduce the bug.
+Definition of done
+------------------
 
-Fix Bugs
-~~~~~~~~
+* Tests merged and passing in CI.
+* Public API exported, documented with examples and the literature reference.
+* Changelog entry in ``docs/Roadmap.rst`` for user-facing changes.
+* API mapping updated when a reference name is involved.
 
-Look through the GitHub issues for bugs. Anything tagged with "bug" and "help
-wanted" is open to whoever wants to implement it.
-
-Implement Features
-~~~~~~~~~~~~~~~~~~
-
-Look through the GitHub issues for features. Anything tagged with "enhancement"
-and "help wanted" is open to whoever wants to implement it.
-
-Write Documentation
-~~~~~~~~~~~~~~~~~~~
-
-mlfinpy could always use more documentation, whether as part of the
-official mlfinpy docs, in docstrings, or even on the web in blog posts,
-articles, and such.
-
-Submit Feedback
-~~~~~~~~~~~~~~~
-
-The best way to send feedback is to file an issue at https://github.com/baobach/mlfinpy/issues.
-
-If you are proposing a feature:
-
-* Explain in detail how it would work.
-* Keep the scope as narrow as possible, to make it easier to implement.
-* Remember that this is a volunteer-driven project, and that contributions
-  are welcome :)
-
-Get Started!
-------------
-
-Ready to contribute? Here's how to set up `mlfinpy` for local development.
-
-1. Fork the `mlfinpy` repo on GitHub.
-2. Clone your fork locally::
-
-    $ git clone git@github.com:your_name_here/mlfinpy.git
-
-3. Install your local copy into a virtualenv. Assuming you have virtualenvwrapper installed, this is how you set up your fork for local development::
-
-    $ mkvirtualenv mlfinpy
-    $ cd mlfinpy/
-    $ python setup.py develop
-
-4. Create a branch for local development::
-
-    $ git checkout -b name-of-your-bugfix-or-feature
-
-   Now you can make your changes locally.
-
-5. When you're done making changes, check that your changes pass flake8 and the
-   tests, including testing other Python versions with tox::
-
-    $ make lint
-    $ make test
-    Or
-    $ make test-all
-
-   To get flake8 and tox, just pip install them into your virtualenv.
-
-6. Commit your changes and push your branch to GitHub::
-
-    $ git add .
-    $ git commit -m "Your detailed description of your changes."
-    $ git push origin name-of-your-bugfix-or-feature
-
-7. Submit a pull request through the GitHub website.
-
-Pull Request Guidelines
------------------------
-
-Before you submit a pull request, check that it meets these guidelines:
-
-1. The pull request should include tests.
-2. If the pull request adds functionality, the docs should be updated. Put
-   your new functionality into a function with a docstring, and add the
-   feature to the list in README.rst.
-3. The pull request should work for Python 3.5, 3.6, 3.7 and 3.8, and for PyPy. Check
-   https://travis-ci.com/baobach/mlfinpy/pull_requests
-   and make sure that the tests pass for all supported Python versions.
-
-Tips
-----
-
-To run a subset of tests::
-
-$ pytest tests.test_mlfinpy
-
-
-Deploying
+Releasing
 ---------
 
-A reminder for the maintainers on how to deploy.
-Make sure all your changes are committed (including an entry in HISTORY.rst).
-Then run::
+1. Open a ``Release x.y.z`` issue listing the changes.
+2. On ``release/x.y.z``: bump ``version`` in ``pyproject.toml`` and add the changelog entry to ``docs/Roadmap.rst``.
+3. Merge the release PR after approval.
+4. Tag the merge commit and push the tag::
 
-$ bump2version patch # possible: major / minor / patch
-$ git push
-$ git push --tags
+    $ git tag -a x.y.z -m "mlfinpy x.y.z"
+    $ git push origin x.y.z
 
-Travis will then deploy to PyPI if tests pass.
+The tag push runs the release workflow: tests, build, publish to PyPI and TestPyPI, and a signed GitHub Release. Read
+the Docs rebuilds ``/en/stable/`` from the new tag.
 
 Code of Conduct
 ---------------
 
-Please note that this project is released with a `Contributor Code of Conduct`_.
+This project is released with a `Contributor Code of Conduct <https://github.com/baobach/mlfinpy/blob/main/CODE_OF_CONDUCT.rst>`_.
 By participating in this project you agree to abide by its terms.
-
-.. _`Contributor Code of Conduct`: CODE_OF_CONDUCT.rst

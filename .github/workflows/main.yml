@@ -1,6 +1,10 @@
 name: ci-cd
 
-on: [push, pull_request]
+on:
+  push:
+    branches: [main]
+    tags: ["*"]
+  pull_request:
 
 # Cancel superseded runs on the same branch/PR; never cancel tag (release) runs.
 concurrency:
