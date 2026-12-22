@@ -56,6 +56,11 @@ requires = ["poetry-core>=1.0.0"]
 build-backend = "poetry.core.masonry.api"
 
 
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+# -ra lists skipped tests with their reason, so pending (test-first) suites stay visible.
+addopts = "-ra"
+
 [tool.black]
 line-length = 120
 

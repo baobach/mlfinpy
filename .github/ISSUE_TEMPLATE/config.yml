@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Documentation
+    url: https://mlfinpy.readthedocs.io/en/latest/
+    about: Check the user guide and API reference first.

@@ -1,0 +1,42 @@
+name: Module / feature
+description: Port a module from the reference structure or add a new method. Work is done test-first.
+labels: [module, enhancement]
+body:
+  - type: input
+    id: module
+    attributes:
+      label: Target mlfinpy module
+      placeholder: "mlfinpy.feature_importance"
+    validations:
+      required: true
+  - type: textarea
+    id: source
+    attributes:
+      label: Literature source
+      description: Book, chapter and snippet numbers, or paper. This is what the implementation follows.
+      placeholder: "López de Prado (2018), Advances in Financial Machine Learning, Ch. 8, Snippets 8.2-8.4"
+    validations:
+      required: true
+  - type: textarea
+    id: api
+    attributes:
+      label: Public API and name mapping
+      description: Functions/classes to expose, with the reference (mlfinlab) path and name each one maps to. Note any renamed parameters.
+    validations:
+      required: true
+  - type: textarea
+    id: tests
+    attributes:
+      label: Test plan
+      description: Tests to land first (ported reference cases, new cases, fixtures needed).
+    validations:
+      required: true
+  - type: checkboxes
+    id: dod
+    attributes:
+      label: Definition of done
+      options:
+        - label: Tests merged first and passing against the implementation
+        - label: Public API exported in the subpackage `__init__.py`
+        - label: Docs page with literature reference and examples
+        - label: API mapping and changelog updated
