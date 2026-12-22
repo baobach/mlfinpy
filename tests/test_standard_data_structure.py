@@ -3,6 +3,7 @@ Tests for the `data_structure` module.
 """
 
 import os
+import tempfile
 import unittest
 
 import numpy as np
@@ -25,6 +26,9 @@ class TestDataStructures(unittest.TestCase):
         """
         project_path = os.path.dirname(__file__)
         self.path = project_path + "/test_data/tick_data.csv"
+        self.tmp_dir = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp_dir.cleanup)
+        self.csv_path = os.path.join(self.tmp_dir.name, "test.csv")
 
     def test_dollar_bars(self):
         """
@@ -41,9 +45,9 @@ class TestDataStructures(unittest.TestCase):
             batch_size=50,
             verbose=False,
             to_csv=True,
-            output_path="test.csv",
+            output_path=self.csv_path,
         )
-        db4 = pd.read_csv("test.csv", parse_dates=[0])
+        db4 = pd.read_csv(self.csv_path, parse_dates=[0])
 
         # Assert diff batch sizes have same number of bars
         self.assertTrue(db1.shape == db2.shape)
@@ -61,9 +65,6 @@ class TestDataStructures(unittest.TestCase):
         self.assertTrue(db1.loc[0, "low"] == 1005.0)
         self.assertTrue(db1.loc[0, "close"] == 1304.5)
 
-        # delete generated csv file (if it wasn't generated test would fail)
-        os.remove("test.csv")
-
     def test_volume_bars(self):
         """
         Tests the volume bars implementation.
@@ -78,9 +79,9 @@ class TestDataStructures(unittest.TestCase):
             batch_size=50,
             verbose=False,
             to_csv=True,
-            output_path="test.csv",
+            output_path=self.csv_path,
         )
-        db4 = pd.read_csv("test.csv", parse_dates=[0])
+        db4 = pd.read_csv(self.csv_path, parse_dates=[0])
 
         # Assert diff batch sizes have same number of bars
         self.assertTrue(db1.shape == db2.shape)
@@ -98,9 +99,6 @@ class TestDataStructures(unittest.TestCase):
         self.assertTrue(db1.loc[0, "low"] == 1005.0)
         self.assertTrue(db1.loc[0, "close"] == 1304.75)
 
-        # delete generated csv file (if it wasn't generated test would fail)
-        os.remove("test.csv")
-
     def test_tick_bars(self):
         """
         Test the tick bars implementation.
@@ -116,9 +114,9 @@ class TestDataStructures(unittest.TestCase):
             batch_size=50,
             verbose=False,
             to_csv=True,
-            output_path="test.csv",
+            output_path=self.csv_path,
         )
-        db4 = pd.read_csv("test.csv", parse_dates=[0])
+        db4 = pd.read_csv(self.csv_path, parse_dates=[0])
 
         # Assert diff batch sizes have same number of bars
         self.assertTrue(db1.shape == db2.shape)
@@ -136,9 +134,6 @@ class TestDataStructures(unittest.TestCase):
         self.assertTrue(db1.loc[0, "low"] == 1005.0)
         self.assertTrue(db1.loc[0, "close"] == 1304.50)
 
-        # delete generated csv file (if it wasn't generated test would fail)
-        os.remove("test.csv")
-
     def test_multiple_csv_file_input(self):
         """
         Tests that bars generated for multiple csv files and Pandas Data Frame yield the same result
@@ -152,8 +147,8 @@ class TestDataStructures(unittest.TestCase):
         data1 = data.iloc[:idx]
         data2 = data.iloc[idx:]
 
-        tick1 = "tick_data_1.csv"
-        tick2 = "tick_data_2.csv"
+        tick1 = os.path.join(self.tmp_dir.name, "tick_data_1.csv")
+        tick2 = os.path.join(self.tmp_dir.name, "tick_data_2.csv")
 
         data1.to_csv(tick1, index=False)
         data2.to_csv(tick2, index=False)
@@ -169,9 +164,9 @@ class TestDataStructures(unittest.TestCase):
             batch_size=50,
             verbose=False,
             to_csv=True,
-            output_path="test.csv",
+            output_path=self.csv_path,
         )
-        db4 = pd.read_csv("test.csv", parse_dates=[0])
+        db4 = pd.read_csv(self.csv_path, parse_dates=[0])
 
         # Assert diff batch sizes have same number of bars
         self.assertTrue(db1.shape == db2.shape)
@@ -188,10 +183,6 @@ class TestDataStructures(unittest.TestCase):
         self.assertTrue(db1.loc[0, "high"] == 1904.75)
         self.assertTrue(db1.loc[0, "low"] == 1005.0)
         self.assertTrue(db1.loc[0, "close"] == 1304.50)
-
-        # delete generated csv files (if they weren't generated test would fail)
-        for csv in (tick1, tick2, "test.csv"):
-            os.remove(csv)
 
     def test_df_as_batch_run_input(self):
         """
@@ -208,9 +199,9 @@ class TestDataStructures(unittest.TestCase):
             batch_size=50,
             verbose=False,
             to_csv=True,
-            output_path="test.csv",
+            output_path=self.csv_path,
         )
-        db2 = pd.read_csv("test.csv")
+        db2 = pd.read_csv(self.csv_path)
         db2["date_time"] = pd.to_datetime(db2.date_time)
         db3 = ds.get_dollar_bars(tick_data, threshold=threshold, batch_size=10, verbose=False)
 
@@ -237,9 +228,9 @@ class TestDataStructures(unittest.TestCase):
             batch_size=50,
             verbose=False,
             to_csv=True,
-            output_path="test.csv",
+            output_path=self.csv_path,
         )
-        db2 = pd.read_csv("test.csv")
+        db2 = pd.read_csv(self.csv_path)
         db2["date_time"] = pd.to_datetime(db2.date_time)
 
         bars = ds.StandardBars(inform_bar_type="cum_dollar_value", threshold=threshold)

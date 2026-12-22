@@ -3,6 +3,7 @@ Tests for the `data_structure` module.
 """
 
 import os
+import tempfile
 import unittest
 
 import numpy as np
@@ -25,6 +26,9 @@ class TestDataStructures(unittest.TestCase):
         """
         project_path = os.path.dirname(__file__)
         self.path = project_path + "/test_data/imbalance_sample_data_small.csv"
+        self.tmp_dir = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp_dir.cleanup)
+        self.csv_path = os.path.join(self.tmp_dir.name, "test.csv")
 
     def test_ema_imbalance_dollar_bars(self):
         """
@@ -65,9 +69,9 @@ class TestDataStructures(unittest.TestCase):
             batch_size=50,
             verbose=False,
             to_csv=True,
-            output_path="test.csv",
+            output_path=self.csv_path,
         )
-        db4 = pd.read_csv("test.csv", parse_dates=[0])
+        db4 = pd.read_csv(self.csv_path, parse_dates=[0])
 
         self.assertEqual(db1.shape, (624, 10))
         # self.assertEqual(db1.shape, (4770, 10))
@@ -97,9 +101,6 @@ class TestDataStructures(unittest.TestCase):
         self.assertEqual(db1.loc[600, "close"], 1304.5)
 
         self.assertTrue((db1.loc[:, "volume"] >= db1.loc[:, "cum_buy_volume"]).all())
-
-        # Delete generated csv file (if it wasn't generated test would fail)
-        os.remove("test.csv")
 
     def test_ema_imbalance_volume_bars(self):
         """
@@ -140,9 +141,9 @@ class TestDataStructures(unittest.TestCase):
             batch_size=50,
             verbose=False,
             to_csv=True,
-            output_path="test.csv",
+            output_path=self.csv_path,
         )
-        db4 = pd.read_csv("test.csv", parse_dates=[0])
+        db4 = pd.read_csv(self.csv_path, parse_dates=[0])
 
         self.assertEqual(db1.shape, (624, 10))
 
@@ -169,9 +170,6 @@ class TestDataStructures(unittest.TestCase):
         self.assertEqual(db1.loc[600, "close"], 1304.5)
         self.assertTrue((db1.loc[:, "high"] >= db1.loc[:, "low"]).all())
         self.assertTrue((db1.loc[:, "volume"] >= db1.loc[:, "cum_buy_volume"]).all())
-
-        # Delete generated csv file (if it wasn't generated test would fail)
-        os.remove("test.csv")
 
     def test_ema_imbalance_tick_bars(self):
         """
@@ -212,9 +210,9 @@ class TestDataStructures(unittest.TestCase):
             batch_size=50,
             verbose=False,
             to_csv=True,
-            output_path="test.csv",
+            output_path=self.csv_path,
         )
-        db4 = pd.read_csv("test.csv", parse_dates=[0])
+        db4 = pd.read_csv(self.csv_path, parse_dates=[0])
 
         self.assertEqual(db1.shape, (3558, 10))
 
@@ -241,9 +239,6 @@ class TestDataStructures(unittest.TestCase):
         self.assertEqual(db1.loc[600, "close"], 1306.75)
         self.assertTrue((db1.loc[:, "high"] >= db1.loc[:, "low"]).all())
         self.assertTrue((db1.loc[:, "volume"] >= db1.loc[:, "cum_buy_volume"]).all())
-
-        # Delete generated csv file (if it wasn't generated test would fail)
-        os.remove("test.csv")
 
     def test_ema_imb_dollar_bars_with_constraints(self):
         """
@@ -289,9 +284,9 @@ class TestDataStructures(unittest.TestCase):
             batch_size=50,
             verbose=False,
             to_csv=True,
-            output_path="test.csv",
+            output_path=self.csv_path,
         )
-        db4 = pd.read_csv("test.csv", parse_dates=[0])
+        db4 = pd.read_csv(self.csv_path, parse_dates=[0])
 
         self.assertEqual(db1.shape, (583, 10))
 
@@ -320,9 +315,6 @@ class TestDataStructures(unittest.TestCase):
         self.assertEqual(db1.loc[500, "close"], 1303.5)
 
         self.assertTrue((db1.loc[:, "volume"] >= db1.loc[:, "cum_buy_volume"]).all())
-
-        # Delete generated csv file (if it wasn't generated test would fail)
-        os.remove("test.csv")
 
     def test_const_imbalance_dollar_bars(self):
         """
@@ -358,9 +350,9 @@ class TestDataStructures(unittest.TestCase):
             batch_size=50,
             verbose=False,
             to_csv=True,
-            output_path="test.csv",
+            output_path=self.csv_path,
         )
-        db4 = pd.read_csv("test.csv", parse_dates=[0])
+        db4 = pd.read_csv(self.csv_path, parse_dates=[0])
 
         self.assertEqual(db1.shape, (109, 10))
 
@@ -389,9 +381,6 @@ class TestDataStructures(unittest.TestCase):
         self.assertEqual(db1.loc[105, "close"], 1304.75)
 
         self.assertTrue((db1.loc[:, "volume"] >= db1.loc[:, "cum_buy_volume"]).all())
-
-        # Delete generated csv file (if it wasn't generated test would fail)
-        os.remove("test.csv")
 
     def test_const_imbalance_volume_bars(self):
         """
@@ -429,9 +418,9 @@ class TestDataStructures(unittest.TestCase):
             batch_size=50,
             verbose=False,
             to_csv=True,
-            output_path="test.csv",
+            output_path=self.csv_path,
         )
-        db4 = pd.read_csv("test.csv", parse_dates=[0])
+        db4 = pd.read_csv(self.csv_path, parse_dates=[0])
 
         self.assertEqual(db1.shape, (112, 10))
 
@@ -462,9 +451,6 @@ class TestDataStructures(unittest.TestCase):
         self.assertEqual(db1.loc[100, "close"], 1303.75)
 
         self.assertTrue((db1.loc[:, "volume"] >= db1.loc[:, "cum_buy_volume"]).all())
-
-        # Delete generated csv file (if it wasn't generated test would fail)
-        os.remove("test.csv")
 
     def test_const_imbalance_tick_bars(self):
         """
@@ -500,9 +486,9 @@ class TestDataStructures(unittest.TestCase):
             batch_size=50,
             verbose=False,
             to_csv=True,
-            output_path="test.csv",
+            output_path=self.csv_path,
         )
-        db4 = pd.read_csv("test.csv", parse_dates=[0])
+        db4 = pd.read_csv(self.csv_path, parse_dates=[0])
 
         self.assertEqual(db1.shape, (55, 10))
 
@@ -531,9 +517,6 @@ class TestDataStructures(unittest.TestCase):
         self.assertEqual(db1.loc[50, "close"], 1305)
 
         self.assertTrue((db1.loc[:, "volume"] >= db1.loc[:, "cum_buy_volume"]).all())
-
-        # Delete generated csv file (if it wasn't generated test would fail)
-        os.remove("test.csv")
 
     def test_csv_format(self):
         """

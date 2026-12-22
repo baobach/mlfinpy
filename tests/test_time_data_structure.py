@@ -3,6 +3,7 @@ Tests for the `data_structure` module.
 """
 
 import os
+import tempfile
 import unittest
 
 import numpy as np
@@ -25,6 +26,9 @@ class TestTimeDataStructures(unittest.TestCase):
         """
         project_path = os.path.dirname(__file__)
         self.path = project_path + "/test_data/tick_data_time_bars.csv"
+        self.tmp_dir = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp_dir.cleanup)
+        self.csv_path = os.path.join(self.tmp_dir.name, "test.csv")
 
     def test_day_bars(self):
         """
@@ -41,9 +45,9 @@ class TestTimeDataStructures(unittest.TestCase):
             batch_size=50,
             verbose=False,
             to_csv=True,
-            output_path="test.csv",
+            output_path=self.csv_path,
         )
-        db4 = pd.read_csv("test.csv")
+        db4 = pd.read_csv(self.csv_path)
 
         # Assert diff batch sizes have same number of bars
         self.assertEqual(db1.shape[0], 1)
@@ -65,9 +69,6 @@ class TestTimeDataStructures(unittest.TestCase):
         # Assert date_time is correct
         self.assertTrue(db1.loc[0, "date_time"] == pd.Timestamp(2011, 8, 1, 0, 0, 0).timestamp())
 
-        # delete generated csv file (if it wasn't generated test would fail)
-        os.remove("test.csv")
-
     def test_hour_bars(self):
         """
         Tests the seconds bars implementation.
@@ -83,9 +84,9 @@ class TestTimeDataStructures(unittest.TestCase):
             batch_size=50,
             verbose=False,
             to_csv=True,
-            output_path="test.csv",
+            output_path=self.csv_path,
         )
-        db4 = pd.read_csv("test.csv")
+        db4 = pd.read_csv(self.csv_path)
 
         # Assert diff batch sizes have same number of bars
         self.assertEqual(db1.shape[0], 3)
@@ -107,9 +108,6 @@ class TestTimeDataStructures(unittest.TestCase):
         # Assert date_time is correct
         self.assertTrue(db1.loc[1, "date_time"] == pd.Timestamp(2011, 8, 1, 0, 0, 0).timestamp())
 
-        # delete generated csv file (if it wasn't generated test would fail)
-        os.remove("test.csv")
-
     def test_minute_bars(self):
         """
         Tests the minute bars implementation.
@@ -125,9 +123,9 @@ class TestTimeDataStructures(unittest.TestCase):
             batch_size=50,
             verbose=False,
             to_csv=True,
-            output_path="test.csv",
+            output_path=self.csv_path,
         )
-        db4 = pd.read_csv("test.csv")
+        db4 = pd.read_csv(self.csv_path)
 
         # Assert diff batch sizes have same number of bars
         self.assertEqual(db1.shape[0], 11)
@@ -149,9 +147,6 @@ class TestTimeDataStructures(unittest.TestCase):
         # Assert date_time is correct
         self.assertTrue(db1.loc[9, "date_time"] == pd.Timestamp(2011, 8, 1, 23, 39, 0).timestamp())
 
-        # delete generated csv file (if it wasn't generated test would fail)
-        os.remove("test.csv")
-
     def test_second_bars(self):
         """
         Tests the seconds bars implementation.
@@ -167,9 +162,9 @@ class TestTimeDataStructures(unittest.TestCase):
             batch_size=50,
             verbose=False,
             to_csv=True,
-            output_path="test.csv",
+            output_path=self.csv_path,
         )
-        db4 = pd.read_csv("test.csv")
+        db4 = pd.read_csv(self.csv_path)
 
         # Assert diff batch sizes have same number of bars
         self.assertEqual(db1.shape[0], 47)
@@ -190,9 +185,6 @@ class TestTimeDataStructures(unittest.TestCase):
 
         # Assert date_time is correct
         self.assertTrue(db1.loc[1, "date_time"] == pd.Timestamp(2011, 7, 31, 22, 39, 0).timestamp())
-
-        # delete generated csv file (if it wasn't generated test would fail)
-        os.remove("test.csv")
 
     def test_wrong_input_value_error_raise(self):
         """
