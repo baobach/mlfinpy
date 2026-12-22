@@ -8,6 +8,14 @@ In financial machine learning, samples are not independent. For the most part, t
 assume that samples are IID, in the case of financial machine learning samples are neither identically distributed nor
 independent. In this section we will tackle the problem of samples dependency.
 
+.. tip::
+   **Underlying Literature**
+
+   Sample uniqueness, sequential bootstrapping and the sample weighting methods on this page were introduced by
+   Marcos López de Prado in Chapter 4 of:
+
+   - López de Prado, M. (2018), *Advances in Financial Machine Learning*, Wiley.
+
 As you will remember, we mostly label our data sets using the triple-barrier method. Each label in triple-barrier event
 has a label index and a label end time (t1) which corresponds to time when one of barriers were touched.
 

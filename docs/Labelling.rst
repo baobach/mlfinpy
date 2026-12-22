@@ -214,6 +214,13 @@ The primary labeling method used in financial academia is the fixed-time horizon
 has many faults which are remedied by the triple-barrier method discussed below. The triple-barrier method can be
 extended to incorporate meta-labeling which will also be demonstrated and discussed below.
 
+.. tip::
+   **Underlying Literature**
+
+   The triple-barrier method and meta-labeling were introduced by Marcos López de Prado in Chapter 3 of:
+
+   - López de Prado, M. (2018), *Advances in Financial Machine Learning*, Wiley.
+
 Triple-Barrier Method
 ---------------------
 
@@ -222,8 +229,8 @@ vertical barrier. The upper barrier represents the threshold an observation's re
 considered a buying opportunity (a label of 1), the lower barrier represents the threshold an observation's return needs
 to reach in order to be considered a selling opportunity (a label of -1), and the vertical barrier represents the amount
 of time an observation has to reach its given return in either direction before it is given a label of 0. This concept
-can be better understood visually and is shown in the figure below taken from Advances in Financial Machine
-Learning (`reference`_):
+can be better understood visually and is shown in the figure below, taken from Marcos López de Prado's Advances in
+Financial Machine Learning (`reference`_):
 
 .. image:: media/triple_barrier.png
    :scale: 100 %
@@ -239,14 +246,14 @@ setting the upper and lower barriers for each observation based on their given v
 Meta-Labeling
 -------------
 
-Advances in Financial Machine Learning, Chapter 3, page 50. Reads:
+Marcos López de Prado, Advances in Financial Machine Learning, Chapter 3, page 50:
 
 "Suppose that you have a model for setting the side of the bet (long or short). You just need to learn the size of that
 bet, which includes the possibility of no bet at all (zero size). This is a situation that practitioners face regularly.
 We often know whether we want to buy or sell a product, and the only remaining question is how much money we should risk
 in such a bet. We do not want the ML algorithm to learn the side, just to tell us what is the appropriate size. At this
 point, it probably does not surprise you to hear that no book or paper has so far discussed this common problem. Thankfully,
-that misery ends here.""
+that misery ends here."
 
 I call this problem meta-labeling because we want to build a secondary ML model that learns how to use a primary exogenous model.
 
