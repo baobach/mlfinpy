@@ -1,14 +1,30 @@
 """
 Tests for Combinatorial Purged Cross-Validation (CPCV).
 
-López de Prado, M. (2018), *Advances in Financial Machine Learning*, Wiley, Chapter 12.3-12.4 (CPCV, Figure 12.1
-and Table 12.1 for N=6, k=2). Purging and embargo follow Chapter 7.4 (Snippets 7.1-7.3).
+López de Prado, M. (2018), *Advances in Financial Machine Learning*, Wiley, Chapter 12.4 (CPCV, Figure 12.1 and
+Table 12.1 for N=6, k=2). Purging and embargo follow Chapter 7.4 (Snippets 7.1-7.3): each test group covers the
+interval from the start time of its first label to the end time of its last label, extended by the embargo when the
+group is not at the end of the data, and every training label that overlaps that interval is purged.
 
-Ported from the mlfinlab reference suite (``tests/test_combinatorial_cross_validation.py``). Expected values are the
-reference test's values; the split boundaries follow from ``numpy.array_split`` of 100 samples into 6 groups
-(sizes 17, 17, 17, 17, 16, 16).
+Ported from the mlfinlab reference suite (``tests/test_combinatorial_cross_validation.py``). The reference fixture is
+replaced with well-formed label spans: 100 daily bars, each label ends two bars after it starts. Expected values:
+
+* Test groups come from ``numpy.array_split`` of 100 samples into 6 groups: positions 0-16, 17-33, 34-50, 51-66,
+  67-82, 83-99. CPCV(6, 2) has C(6, 2) = 15 splits and phi[6, 2] = 5 backtest paths (reference test, AFML 12.4).
+* Purging removes the 2 labels before a test group (they end inside it) and the 2 labels after it (they start before
+  its last label ends).
+* ``pct_embargo=0.05`` embargoes ``int(100 * 0.05) = 5`` labels after every test group that is not last (Snippet 7.2).
+
+Open problems in ``CombinatorialPurgedKFold`` are tracked in #23, numbered as in the issue:
+1. ``pct_embargo`` is not accepted (parameter is ``embargo``).
+2. ``split()`` uses positional ``Series[int]`` lookups on a labelled index.
+3. ``split()`` appends integer ``get_loc`` results; ``np.concatenate`` fails on a unique index.
+4. ``self.embargo = 0`` inside the loop overwrites the configured embargo.
+5. Leftover debug code after the loop raises once the generator is exhausted.
+6. ``_fill_backtest_paths`` receives the per-label list before concatenation (ragged ``np.array``).
 """
 
+import numpy as np
 import pandas as pd
 import pytest
 
@@ -18,35 +34,34 @@ from mlfinpy.cross_validation import CombinatorialPurgedKFold
 @pytest.fixture
 def info_sets():
     """
-    Label spans of 100 samples: start times are daily, end times are one minute apart.
+    100 labels on daily bars; each label ends two bars after it starts.
     """
-    return pd.Series(
-        index=pd.date_range(start="2019-01-01 00:00:00", periods=100, freq="D"),
-        data=pd.date_range(start="2019-01-02 00:02:00", periods=100, freq="min"),
-    )
+    index = pd.date_range(start="2019-01-01", periods=100, freq="D")
+    return pd.Series(index + pd.Timedelta("2D"), index=index)
 
 
-def _collect_splits(cv_gen, X):
-    train_splits, test_splits = [], []
-    for train, test in cv_gen.split(X):
-        train_splits.append(train)
-        test_splits.append(test)
-    return train_splits, test_splits
+def _assert_disjoint(splits):
+    for train, test in splits:
+        assert np.intersect1d(train, test).size == 0
 
 
 @pytest.mark.xfail(
     strict=True,
     raises=ValueError,
-    reason="#23: split() cannot concatenate integer train locations on a unique index (combinatorial.py:183-190)",
+    reason="#23 problems 3, 5 and 6: integer get_loc results cannot be concatenated, the exhausted generator runs "
+    "leftover debug code, and backtest paths are filled from the unconcatenated list",
 )
 def test_test_times(info_sets):
     """
     CPCV(6, 2) yields C(6, 2) = 15 splits with the test groups of the book example, and phi[6, 2] = 5 backtest paths.
     """
     cv_gen = CombinatorialPurgedKFold(n_splits=6, n_test_splits=2, samples_info_sets=info_sets)
-    train_splits, test_splits = _collect_splits(cv_gen, info_sets)
+    splits = list(cv_gen.split(info_sets))
+    train_splits = [train for train, _ in splits]
+    test_splits = [test for _, test in splits]
 
-    assert len(test_splits) == 15
+    assert len(splits) == 15
+    _assert_disjoint(splits)
 
     # Test groups (1,2), (1,3), (1,4), (1,5), (1,6) of the book example (Chapter 12.4)
     for test_idx, (start_idx, end_idx) in zip(test_splits[:5], [(0, 33), (0, 50), (0, 67), (0, 83), (0, 99)]):
@@ -60,49 +75,139 @@ def test_test_times(info_sets):
 
     # Backtest paths: phi[N, 2] = N - 1
     assert len(cv_gen.backtest_paths) == cv_gen.n_splits - 1
-    assert (cv_gen.backtest_paths[0][0]["train"] == train_splits[0]).all()
-    assert (cv_gen.backtest_paths[0][1]["train"] == train_splits[0]).all()
-    assert (cv_gen.backtest_paths[1][0]["train"] == train_splits[1]).all()
-    assert (cv_gen.backtest_paths[1][2]["train"] == train_splits[5]).all()
-    assert (cv_gen.backtest_paths[-1][-1]["train"] == train_splits[-1]).all()
-    assert (cv_gen.backtest_paths[-1][-2]["train"] == train_splits[-1]).all()
+    np.testing.assert_array_equal(cv_gen.backtest_paths[0][0]["train"], train_splits[0])
+    np.testing.assert_array_equal(cv_gen.backtest_paths[0][1]["train"], train_splits[0])
+    np.testing.assert_array_equal(cv_gen.backtest_paths[1][0]["train"], train_splits[1])
+    np.testing.assert_array_equal(cv_gen.backtest_paths[1][2]["train"], train_splits[5])
+    np.testing.assert_array_equal(cv_gen.backtest_paths[-1][-1]["train"], train_splits[-1])
+    np.testing.assert_array_equal(cv_gen.backtest_paths[-1][-2]["train"], train_splits[-1])
 
 
 @pytest.mark.xfail(
-    strict=True, raises=TypeError, reason="#23: CombinatorialPurgedKFold does not accept pct_embargo yet"
+    strict=True,
+    raises=ValueError,
+    reason="#23 problem 3: split() appends integer get_loc results, np.concatenate fails on a unique index",
+)
+def test_first_split_purges_overlapping_labels(info_sets):
+    """
+    Split 0 tests groups 0-16 and 17-33 (interval day 0 to day 35); labels 34 and 35 start inside it and are purged.
+    """
+    cv_gen = CombinatorialPurgedKFold(n_splits=6, n_test_splits=2, samples_info_sets=info_sets)
+    train, test = next(iter(cv_gen.split(info_sets)))
+
+    np.testing.assert_array_equal(test, np.arange(0, 34))
+    np.testing.assert_array_equal(train, np.arange(36, 100))
+
+
+@pytest.mark.xfail(
+    strict=True,
+    raises=TypeError,
+    reason="#23 problems 1 and 4: pct_embargo is not accepted, and self.embargo = 0 overwrites the embargo "
+    "(also needs problems 3 and 5)",
 )
 def test_purge_and_embargo(info_sets):
     """
-    pct_embargo=0.05 on 100 samples embargoes 5 samples after every test group that is not at the end of the data.
+    pct_embargo=0.05 on 100 samples embargoes the 5 labels after every test group that is not at the end of the data.
     """
     cv_gen = CombinatorialPurgedKFold(n_splits=6, n_test_splits=2, samples_info_sets=info_sets, pct_embargo=0.05)
-    train_splits, _ = _collect_splits(cv_gen, info_sets)
+    splits = list(cv_gen.split(info_sets))
 
     cv_gen_no_embargo = CombinatorialPurgedKFold(
         n_splits=6, n_test_splits=2, samples_info_sets=info_sets, pct_embargo=0.0
     )
-    train_splits_no, _ = _collect_splits(cv_gen_no_embargo, info_sets)
+    splits_no = list(cv_gen_no_embargo.split(info_sets))
 
-    assert len(train_splits_no[0]) - len(train_splits[0]) == 5  # test groups (1,2): one embargo
-    assert len(train_splits_no[1]) - len(train_splits[1]) == 10  # test groups (1,3): two embargoes
-    assert len(train_splits_no[-1]) - len(train_splits[-1]) == 0  # test groups (5,6): last group is not embargoed
+    _assert_disjoint(splits)
+    _assert_disjoint(splits_no)
+
+    def embargoed(i):
+        return set(splits_no[i][0]) - set(splits[i][0])
+
+    # Test groups (1,2): positions 34-35 are purged, 36-40 embargoed
+    assert embargoed(0) == set(range(36, 41))
+    # Test groups (1,3): 17-18 and 51-52 are purged, 19-23 and 53-57 embargoed
+    assert embargoed(1) == set(range(19, 24)) | set(range(53, 58))
+    # Test groups (5,6): group 5 is followed by test group 6, and group 6 ends the data
+    assert embargoed(-1) == set()
+    # The embargo only removes labels
+    assert all(set(splits[i][0]) <= set(splits_no[i][0]) for i in range(15))
 
 
-@pytest.mark.filterwarnings("error::FutureWarning")
+@pytest.mark.filterwarnings("error:Series.__getitem__ treating keys as positions:FutureWarning")
 @pytest.mark.xfail(
     strict=True,
-    raises=FutureWarning,
-    reason="#23: positional Series[int] lookups on a DatetimeIndex (combinatorial.py:157,164,166)",
+    raises=(FutureWarning, KeyError),  # pandas 2.2 deprecation; pandas 3 treats the integer key as a label
+    reason="#23 problem 2: positional Series[int] lookups on a DatetimeIndex (combinatorial.py:157,164,166)",
 )
 def test_split_uses_no_positional_label_lookup(info_sets):
     """
-    split must not rely on Series.__getitem__ with integer keys on a DatetimeIndex (deprecated in pandas 2.2,
-    label-based in pandas 3).
+    split must not rely on Series.__getitem__ with integer keys on a DatetimeIndex.
     """
     cv_gen = CombinatorialPurgedKFold(n_splits=6, n_test_splits=2, samples_info_sets=info_sets)
-    train_splits, test_splits = _collect_splits(cv_gen, info_sets)
+    train, test = next(iter(cv_gen.split(info_sets)))
 
-    assert len(train_splits) == len(test_splits) == 15
+    np.testing.assert_array_equal(test, np.arange(0, 34))
+    np.testing.assert_array_equal(train, np.arange(36, 100))
+
+
+@pytest.mark.xfail(
+    strict=True,
+    raises=KeyError,
+    reason="#23 problem 2: positional Series[int] lookups fail on an integer index not starting at 0 "
+    "(also needs problem 3)",
+)
+def test_split_integer_index_not_starting_at_zero():
+    """
+    Labels indexed by bar number 1000-1099, each ending two bars later; split 0 matches the date-indexed case.
+    """
+    index = pd.RangeIndex(1000, 1100)
+    samples_info_sets = pd.Series(index + 2, index=index)
+    cv_gen = CombinatorialPurgedKFold(n_splits=6, n_test_splits=2, samples_info_sets=samples_info_sets)
+    train, test = next(iter(cv_gen.split(samples_info_sets)))
+
+    np.testing.assert_array_equal(test, np.arange(0, 34))
+    np.testing.assert_array_equal(train, np.arange(36, 100))
+
+
+@pytest.mark.xfail(
+    strict=True,
+    raises=ValueError,
+    reason="#23 problem 5: leftover debug code after the split loop raises once the generator is exhausted",
+)
+def test_split_generator_can_be_exhausted():
+    """
+    list(split(X)) returns all 15 splits.
+
+    Two labels start at every bar, so get_loc returns equal-length slices and problems 3 and 6 are not reached.
+    """
+    index = pd.date_range(start="2019-01-01", periods=50, freq="D").repeat(2)
+    samples_info_sets = pd.Series(index + pd.Timedelta("2D"), index=index)
+    cv_gen = CombinatorialPurgedKFold(n_splits=6, n_test_splits=2, samples_info_sets=samples_info_sets)
+    splits = list(cv_gen.split(samples_info_sets))
+
+    assert len(splits) == 15
+    _assert_disjoint(splits)
+
+
+@pytest.mark.xfail(
+    strict=True,
+    raises=ValueError,
+    reason="#23 problem 6: _fill_backtest_paths receives the unconcatenated per-label list (ragged np.array)",
+)
+def test_backtest_paths_hold_split_train_indices(info_sets):
+    """
+    After the first split, both path elements it tests hold its 1-D train indices.
+
+    The last two labels start at the same bar, so get_loc returns a mix of integers and a slice.
+    """
+    index = info_sets.index[:99].append(info_sets.index[98:99])
+    samples_info_sets = pd.Series(index + pd.Timedelta("2D"), index=index)
+    cv_gen = CombinatorialPurgedKFold(n_splits=6, n_test_splits=2, samples_info_sets=samples_info_sets)
+    train, _ = next(iter(cv_gen.split(samples_info_sets)))
+
+    np.testing.assert_array_equal(train, np.arange(36, 100))
+    np.testing.assert_array_equal(cv_gen.backtest_paths[0][0]["train"], train)
+    np.testing.assert_array_equal(cv_gen.backtest_paths[0][1]["train"], train)
 
 
 def test_errors_raise_invalid_samples_info_sets():
@@ -113,14 +218,11 @@ def test_errors_raise_invalid_samples_info_sets():
         CombinatorialPurgedKFold(n_splits=6, n_test_splits=3, samples_info_sets=[1, 2, 3, 4])
 
 
-@pytest.mark.xfail(
-    strict=True, raises=TypeError, reason="#23: CombinatorialPurgedKFold does not accept pct_embargo yet"
-)
-def test_errors_raise_length_mismatch(info_sets):
+def test_split_raises_on_length_mismatch(info_sets):
     """
     split raises ValueError when X and samples_info_sets differ in length.
     """
-    cv_gen = CombinatorialPurgedKFold(n_splits=6, n_test_splits=2, samples_info_sets=info_sets, pct_embargo=0.05)
+    cv_gen = CombinatorialPurgedKFold(n_splits=6, n_test_splits=2, samples_info_sets=info_sets)
 
     with pytest.raises(ValueError):
         for _ in cv_gen.split(info_sets.iloc[2:]):
