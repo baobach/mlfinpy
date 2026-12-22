@@ -57,10 +57,46 @@ jobs:
         run:
           poetry run make html --directory docs/
 
+  package-smoke:
+    # `poetry install` above installs every extra, so it cannot see a runtime
+    # dependency that the published metadata leaves out (#27). Install the built
+    # wheel into a clean virtualenv without extras, as `pip install mlfinpy`
+    # does, and import every subpackage.
+    runs-on: ubuntu-latest
+
+    name: Wheel install smoke test 📦
+    timeout-minutes: 15
+
+    steps:
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+
+      - name: Check-out repository
+        uses: actions/checkout@v7
+
+      - name: Build the wheel
+        run: |
+          python -m pip install build
+          python -m build --wheel --outdir dist/
+
+      - name: Install the wheel into a clean virtualenv (no extras)
+        run: |
+          python -m venv /tmp/smoke-venv
+          /tmp/smoke-venv/bin/python -m pip install dist/*.whl
+
+      - name: Import the package and every subpackage
+        # Run outside the checkout so the installed wheel is imported, not the source tree.
+        working-directory: /tmp
+        run: >-
+          /tmp/smoke-venv/bin/python -c
+          "import mlfinpy, mlfinpy.bet_sizing, mlfinpy.cross_validation, mlfinpy.ensemble, mlfinpy.structural_breaks"
+
   build:
 
-    # Only run this job if the "ci" job passes
-    needs: test
+    # Only run this job if the test and wheel smoke jobs pass
+    needs: [test, package-smoke]
     # Only run on pushes to tags
     if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags')  # only publish to PyPI on tag pushes
 
