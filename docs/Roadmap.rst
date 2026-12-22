@@ -121,6 +121,13 @@ Each module goes issue -> tests PR -> implementation PR -> documentation -> rele
 Changelog
 =========
 
+0.1.4 (unreleased)
+------------------
+
+- Fix ``import mlfinpy`` after ``pip install mlfinpy``: scikit-learn is now a required dependency instead of the
+  ``optionals`` extra, which is removed (#27).
+- CI: build the wheel, install it into a clean virtualenv without extras and import every subpackage.
+
 0.1.3
 -----
 
