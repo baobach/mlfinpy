@@ -8,6 +8,7 @@ import unittest
 
 import numpy as np
 import pandas as pd
+import pytest
 
 from mlfinpy.data_structure import standard_bars as ds
 
@@ -133,6 +134,92 @@ class TestDataStructures(unittest.TestCase):
         self.assertTrue(db1.loc[0, "high"] == 1904.75)
         self.assertTrue(db1.loc[0, "low"] == 1005.0)
         self.assertTrue(db1.loc[0, "close"] == 1304.50)
+
+    def _threshold_series(self, values):
+        """
+        Build a dynamic threshold: one value per change point, indexed by tick timestamps.
+
+        A single value is set at the first tick. Three values change at ticks 0, 40 and 80.
+        """
+        tick_times = pd.to_datetime(pd.read_csv(self.path)["Date and Time"])
+        change_points = [0, 40, 80][: len(values)]
+        return pd.Series(values, index=tick_times.iloc[change_points].values)
+
+    @pytest.mark.xfail(strict=True, reason="#6 dynamic thresholds not supported")
+    def test_dollar_bars_dynamic_threshold(self):
+        """
+        Tests dollar bars with a dynamic (pd.Series) threshold.
+
+        The most recent threshold level at each tick is used. Expected shapes come from the
+        reference test suite (mlfinlab 0.12.3, tests/test_standard_data_structures.py).
+        """
+        db1 = ds.get_dollar_bars(self.path, threshold=100000, batch_size=1000, verbose=False)
+
+        df_constant = ds.get_dollar_bars(
+            self.path, threshold=self._threshold_series([100000]), batch_size=1000, verbose=False
+        )
+        df_dynamic = ds.get_dollar_bars(
+            self.path, threshold=self._threshold_series([10000, 20000, 50000]), batch_size=1000, verbose=False
+        )
+        df_low = ds.get_dollar_bars(self.path, threshold=self._threshold_series([1000]), batch_size=1000, verbose=False)
+
+        # A constant series threshold gives the same bars as the equivalent float threshold
+        self.assertTrue(df_constant.shape == db1.shape)
+        self.assertTrue(np.all(df_constant.values == db1.values))
+
+        # Number of bars for the dynamic and low thresholds
+        self.assertTrue(df_dynamic.shape == (14, 10))
+        self.assertTrue(df_low.shape == (99, 10))
+
+    @pytest.mark.xfail(strict=True, reason="#6 dynamic thresholds not supported")
+    def test_volume_bars_dynamic_threshold(self):
+        """
+        Tests volume bars with a dynamic (pd.Series) threshold.
+
+        Expected shapes come from the reference test suite.
+        """
+        db1 = ds.get_volume_bars(self.path, threshold=30, batch_size=1000, verbose=False)
+
+        df_constant = ds.get_volume_bars(
+            self.path, threshold=self._threshold_series([30]), batch_size=1000, verbose=False
+        )
+        df_dynamic = ds.get_volume_bars(
+            self.path, threshold=self._threshold_series([5, 10, 30]), batch_size=1000, verbose=False
+        )
+        df_low = ds.get_volume_bars(self.path, threshold=self._threshold_series([5]), batch_size=1000, verbose=False)
+
+        # A constant series threshold gives the same bars as the equivalent float threshold
+        self.assertTrue(df_constant.shape == db1.shape)
+        self.assertTrue(np.all(df_constant.values == db1.values))
+
+        # Number of bars for the dynamic and low thresholds
+        self.assertTrue(df_dynamic.shape == (20, 10))
+        self.assertTrue(df_low.shape == (32, 10))
+
+    @pytest.mark.xfail(strict=True, reason="#6 dynamic thresholds not supported")
+    def test_tick_bars_dynamic_threshold(self):
+        """
+        Tests tick bars with a dynamic (pd.Series) threshold.
+
+        Expected shapes come from the reference test suite.
+        """
+        db1 = ds.get_tick_bars(self.path, threshold=10, batch_size=1000, verbose=False)
+
+        df_constant = ds.get_tick_bars(
+            self.path, threshold=self._threshold_series([10]), batch_size=1000, verbose=False
+        )
+        df_dynamic = ds.get_tick_bars(
+            self.path, threshold=self._threshold_series([2, 5, 10]), batch_size=1000, verbose=False
+        )
+        df_low = ds.get_tick_bars(self.path, threshold=self._threshold_series([2]), batch_size=1000, verbose=False)
+
+        # A constant series threshold gives the same bars as the equivalent float threshold
+        self.assertTrue(df_constant.shape == db1.shape)
+        self.assertTrue(np.all(df_constant.values == db1.values))
+
+        # Number of bars for the dynamic and low thresholds
+        self.assertTrue(df_dynamic.shape == (28, 10))
+        self.assertTrue(df_low.shape == (50, 10))
 
     def test_multiple_csv_file_input(self):
         """
