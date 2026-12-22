@@ -1,3 +1,4 @@
+import datetime
 import os
 import sys
 
@@ -29,7 +30,7 @@ master_doc = "index"
 
 # General information about the project.
 project = "mlfinpy"
-copyright = "2024, Robert Bach"
+copyright = f"2024–{datetime.date.today().year}, Robert Bach"
 author = "Robert Bach"
 
 # The version info for the project you're documenting, acts as replacement
