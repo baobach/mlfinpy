@@ -297,6 +297,40 @@ class TestChapter3(unittest.TestCase):
         # Test that the bins are in-fact different. (Previously they would be the same)
         self.assertTrue(np.all(labels_small[0:5] != labels_large[0:5]))
 
+    def test_asymmetric_barriers_without_side_prediction(self):
+        """
+        Without side_prediction, pt_sl[0] and pt_sl[1] must control the up and down barriers independently.
+        """
+        index = pd.date_range("2024-01-01", periods=4, freq="1D")
+        t_events = pd.Series([index[0]])
+        target = pd.Series([0.01], index=[index[0]])
+        vertical_barriers = pd.Series([index[2]], index=[index[0]])
+
+        cases = [
+            (102.0, index[1], 1),   # +2% clears the 1x profit target
+            (99.0, index[2], 0),    # -1% clears neither 1x target nor 2x stop
+            (97.0, index[1], -1),   # -3% clears the 2x stop
+        ]
+        for price, expected_t1, expected_bin in cases:
+            close = pd.Series([100.0, price, 100.0, 100.0], index=index)
+            events = get_events(
+                close=close,
+                t_events=t_events,
+                pt_sl=[1, 2],
+                target=target,
+                min_ret=0.005,
+                num_threads=1,
+                vertical_barrier_times=vertical_barriers,
+                side_prediction=None,
+                verbose=False,
+            )
+
+            self.assertTrue((events["pt"] == 1).all())
+            self.assertTrue((events["sl"] == 2).all())
+            self.assertEqual(events["t1"].iloc[0], expected_t1)
+            self.assertEqual(get_bins(events, close)["bin"].iloc[0], expected_bin)
+
+
     def test_drop_labels(self):
         """
         Assert that drop_labels removes rare class labels.

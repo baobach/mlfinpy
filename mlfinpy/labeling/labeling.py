@@ -200,10 +200,9 @@ def get_events(
     # 3) Form events object, apply stop loss on vertical barrier
     if side_prediction is None:
         side_ = pd.Series(1.0, index=target.index)
-        pt_sl_ = [pt_sl[0], pt_sl[0]]
     else:
         side_ = side_prediction.reindex(target.index)  # Subset side_prediction on target index.
-        pt_sl_ = pt_sl[:2]
+    pt_sl_ = pt_sl[:2]
 
     # Create a new df with [v_barrier, target, side] and drop rows that are NA in target
     events = pd.concat({"t1": vertical_barrier_times, "trgt": target, "side": side_}, axis=1)
@@ -227,8 +226,8 @@ def get_events(
         events = events.drop("side", axis=1)
 
     # Add profit taking and stop loss multiples for vertical barrier calculations
-    events["pt"] = pt_sl[0]
-    events["sl"] = pt_sl[1]
+    events["pt"] = pt_sl_[0]
+    events["sl"] = pt_sl_[1]
 
     return events
 
