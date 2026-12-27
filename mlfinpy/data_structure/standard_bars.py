@@ -90,12 +90,15 @@ class StandardBars(BaseBars):
         # Iterate over rows
         list_bars = []
 
-        for i, row in enumerate(raw_tick_data):
+        for row in raw_tick_data:
             # Set variables
             date_time = row[0]
+            volume = row[2]
+            # Skip rows with missing volume so NaN does not poison cumulative stats.
+            if pd.isna(volume):
+                continue
             self.tick_num += 1
             price = float(row[1])
-            volume = row[2]
             dollar_value = price * volume
             signed_tick = self._apply_tick_rule(price)
 

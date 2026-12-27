@@ -45,6 +45,25 @@ class TestDataStructures(unittest.TestCase):
         )
         db4 = pd.read_csv("test.csv", parse_dates=[0])
 
+        # Assert None return
+        df = pd.read_csv(self.path, parse_dates=[0])
+
+        df_0 = df.copy()
+        df_0.iloc[0, 2] = None
+        db5 = ds.get_dollar_bars(df_0, threshold=threshold, batch_size=1000, verbose=False)
+
+        df_5 = df.copy()
+        df_5.iloc[5, 2] = None
+        db6 = ds.get_dollar_bars(df_5, threshold=threshold, batch_size=1000, verbose=False)
+
+        df_last = df.copy()
+        df_last.iloc[-1, 2] = None
+        db7 = ds.get_dollar_bars(df_last, threshold=threshold, batch_size=1000, verbose=False)
+
+        self.assertIsNotNone(db5)
+        self.assertIsNotNone(db6)
+        self.assertIsNotNone(db7)
+
         # Assert diff batch sizes have same number of bars
         self.assertTrue(db1.shape == db2.shape)
         self.assertTrue(db1.shape == db3.shape)
