@@ -64,6 +64,22 @@ class TestDataStructures(unittest.TestCase):
         # delete generated csv file (if it wasn't generated test would fail)
         os.remove("test.csv")
 
+    def test_dollar_bars_series_threshold(self):
+        """
+        Tests dollar bars with a threshold Series that changes partway through the data.
+        """
+        tick_data = pd.read_csv(self.path, parse_dates=[0])
+        threshold = pd.Series(100000.0, index=tick_data.iloc[:, 0])
+        threshold.iloc[40:] = 200000.0
+
+        db1 = ds.get_dollar_bars(self.path, threshold=threshold, batch_size=1000, verbose=False)
+        db2 = ds.get_dollar_bars(self.path, threshold=threshold, batch_size=10, verbose=False)
+
+        # Assert same bars regardless of batch boundaries
+        self.assertTrue(db1.shape == db2.shape)
+        self.assertTrue(np.all(db1.values == db2.values))
+        self.assertTrue(np.all(db1["cum_dollar_value"].values == [107178.25, 200848.75]))
+
     def test_volume_bars(self):
         """
         Tests the volume bars implementation.

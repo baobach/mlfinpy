@@ -32,7 +32,12 @@ class StandardBars(BaseBars):
     to create an instance and construct the standard bars.
     """
 
-    def __init__(self, inform_bar_type: str, threshold: int = 50000, batch_size: int = 20000000):
+    def __init__(
+        self,
+        inform_bar_type: str,
+        threshold: Union[int, float, pd.Series] = 50000,
+        batch_size: int = 20000000,
+    ):
         """
         Constructor for Standard Bars
 
@@ -40,14 +45,18 @@ class StandardBars(BaseBars):
         ----------
         inform_bar_type : str
             Type of standard bar to create. Example: `dollar_run`, `volume_imbalance`.
-        threshold : int
-            Threshold interm of dollar value, traded volume, or ticks.
+        threshold : int, float, or pd.Series
+            Threshold in terms of dollar value, traded volume, or ticks.
+            A Series must have a sorted DatetimeIndex matching the tick date_time;
+            its most recent value at or before each tick is used.
         batch_size : int
             Number of rows to read in from the csv, per batch (default is 2e7).
         """
         BaseBars.__init__(self, inform_bar_type, batch_size)
 
         # Threshold at which to sample
+        if isinstance(threshold, pd.Series) and not isinstance(threshold.index, pd.DatetimeIndex):
+            raise ValueError("A threshold Series must be indexed by the tick date_time (a DatetimeIndex).")
         self.threshold = threshold
 
     def _reset_cache(self):
@@ -104,22 +113,20 @@ class StandardBars(BaseBars):
                 self.cum_statistics["cum_buy_volume"] += volume
 
             # If threshold reached then take a sample
-            try:
-                if isinstance(self.threshold, float):
-                    if self.cum_statistics[self.inform_bar_type] >= self.threshold:  # pylint: disable=eval-used
-                        self._create_bars(date_time, price, self.high_price, self.low_price, list_bars)
-                elif isinstance(self.threshold, pd.Series):
-                    if self.cum_statistics[self.inform_bar_type] >= self.threshold.loc[i]:
-                        self._create_bars(date_time, price, self.high_price, self.low_price, list_bars)
-            # Reset cache    
-            finally:
+            if isinstance(self.threshold, pd.Series):
+                # Use the most recent threshold value at or before the current tick.
+                threshold = self.threshold.asof(date_time)
+            else:
+                threshold = self.threshold
+            if self.cum_statistics[self.inform_bar_type] >= threshold:
+                self._create_bars(date_time, price, self.high_price, self.low_price, list_bars)
                 self._reset_cache()
         return list_bars
 
 
 def get_dollar_bars(
     file_path_or_df: Union[str, Iterable[str], pd.DataFrame],
-    threshold: float = 70000000,
+    threshold: Union[float, pd.Series] = 70000000,
     batch_size: int = 20000000,
     verbose: bool = True,
     to_csv: bool = False,
@@ -133,8 +140,11 @@ def get_dollar_bars(
     ----------
     file_path_or_df : str or iterable of str or pd.DataFrame
         Path to the csv file(s) or Pandas Data Frame containing raw tick data in the format[date_time, price, volume].
-    threshold : float
+    threshold : float or pd.Series
         A cumulative traded dollar value above this threshold triggers a sample to be taken.
+        Can also be a dynamic threshold series (e.g. a rolling mean of the traded dollar value),
+        whose index must be a sorted DatetimeIndex matching the tick data's date_time. The most
+        recent threshold value at or before each tick is used.
     batch_size : int
         The number of rows per batch. Less RAM = smaller batch size.
     verbose : bool
@@ -168,7 +178,7 @@ def get_dollar_bars(
 
 def get_volume_bars(
     file_path_or_df: Union[str, Iterable[str], pd.DataFrame],
-    threshold: float = 70000000,
+    threshold: Union[float, pd.Series] = 70000000,
     batch_size: int = 20000000,
     verbose: bool = True,
     to_csv: bool = False,
@@ -182,8 +192,11 @@ def get_volume_bars(
     ----------
     file_path_or_df : str or iterable of str or pd.DataFrame
         Path to the csv file(s) or Pandas Data Frame containing raw tick data in the format[date_time, price, volume]
-    threshold : float
+    threshold : float or pd.Series
         A cumulative traded volume above this threshold triggers a sample to be taken.
+        Can also be a dynamic threshold series (e.g. a rolling mean), whose index must be a
+        sorted DatetimeIndex matching the tick data's date_time. The most recent threshold value
+        at or before each tick is used.
     batch_size : int
         The number of rows per batch. Less RAM = smaller batch size.
     verbose : bool
@@ -215,7 +228,7 @@ def get_volume_bars(
 
 def get_tick_bars(
     file_path_or_df: Union[str, Iterable[str], pd.DataFrame],
-    threshold: float = 70000000,
+    threshold: Union[float, pd.Series] = 70000000,
     batch_size: int = 20000000,
     verbose: bool = True,
     to_csv: bool = False,
@@ -229,8 +242,11 @@ def get_tick_bars(
     ----------
     file_path_or_df : str or iterable of str or pd.DataFrame
         Path to the csv file(s) or Pandas Data Frame containing raw tick data in the format[date_time, price, volume]
-    threshold : float
+    threshold : float or pd.Series
         A cumulative number of ticks above this threshold triggers a sample to be taken.
+        Can also be a dynamic threshold series whose index must be a sorted DatetimeIndex
+        matching the tick data's date_time. The most recent threshold value at or before
+        each tick is used.
     batch_size : int
         The number of rows per batch. Less RAM = smaller batch size.
     verbose : bool
