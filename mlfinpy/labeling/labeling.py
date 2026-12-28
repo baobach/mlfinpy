@@ -163,6 +163,8 @@ def get_events(
         Element 0, indicates the profit taking level; Element 1 is stop loss level.
         A non-negative float that sets the width of the two barriers. A 0 value means that the respective
         horizontal barrier (profit taking and/or stop loss) will be disabled.
+        Both elements are honored with or without ``side_prediction``. This differs from AFML Snippet 3.6,
+        which uses ``pt_sl[0]`` for both barriers when the side is unknown.
     target : pd.Series
         of values that are used (in conjunction with pt_sl) to determine the width
         of the barrier. In this program this is daily volatility series.

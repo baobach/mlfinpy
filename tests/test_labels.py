@@ -307,9 +307,9 @@ class TestChapter3(unittest.TestCase):
         vertical_barriers = pd.Series([index[2]], index=[index[0]])
 
         cases = [
-            (102.0, index[1], 1),   # +2% clears the 1x profit target
-            (99.0, index[2], 0),    # -1% clears neither 1x target nor 2x stop
-            (97.0, index[1], -1),   # -3% clears the 2x stop
+            (102.0, index[1], 1),  # +2% clears the 1x profit target
+            (98.5, index[2], 0),  # -1.5% clears neither 1x target nor 2x stop
+            (97.0, index[1], -1),  # -3% clears the 2x stop
         ]
         for price, expected_t1, expected_bin in cases:
             close = pd.Series([100.0, price, 100.0, 100.0], index=index)
@@ -329,7 +329,6 @@ class TestChapter3(unittest.TestCase):
             self.assertTrue((events["sl"] == 2).all())
             self.assertEqual(events["t1"].iloc[0], expected_t1)
             self.assertEqual(get_bins(events, close)["bin"].iloc[0], expected_bin)
-
 
     def test_drop_labels(self):
         """

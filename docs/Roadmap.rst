@@ -127,6 +127,9 @@ Changelog
 - Fix ``import mlfinpy`` after ``pip install mlfinpy``: scikit-learn is now a required dependency instead of the
   ``optionals`` extra, which is removed (#27).
 - CI: build the wheel, install it into a clean virtualenv without extras and import every subpackage.
+- ``get_events`` now honors both ``pt_sl`` elements with or without ``side_prediction`` (diverging from AFML
+  Snippet 3.6), and stores the applied multiples in ``pt``/``sl``. Callers passing an asymmetric ``pt_sl``
+  without a side will get different labels.
 
 0.1.3
 -----
