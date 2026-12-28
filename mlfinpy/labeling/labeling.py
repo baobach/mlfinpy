@@ -163,6 +163,8 @@ def get_events(
         Element 0, indicates the profit taking level; Element 1 is stop loss level.
         A non-negative float that sets the width of the two barriers. A 0 value means that the respective
         horizontal barrier (profit taking and/or stop loss) will be disabled.
+        Both elements are honored with or without ``side_prediction``. This differs from AFML Snippet 3.6,
+        which uses ``pt_sl[0]`` for both barriers when the side is unknown.
     target : pd.Series
         of values that are used (in conjunction with pt_sl) to determine the width
         of the barrier. In this program this is daily volatility series.
@@ -200,10 +202,9 @@ def get_events(
     # 3) Form events object, apply stop loss on vertical barrier
     if side_prediction is None:
         side_ = pd.Series(1.0, index=target.index)
-        pt_sl_ = [pt_sl[0], pt_sl[0]]
     else:
         side_ = side_prediction.reindex(target.index)  # Subset side_prediction on target index.
-        pt_sl_ = pt_sl[:2]
+    pt_sl_ = pt_sl[:2]
 
     # Create a new df with [v_barrier, target, side] and drop rows that are NA in target
     events = pd.concat({"t1": vertical_barrier_times, "trgt": target, "side": side_}, axis=1)
@@ -227,8 +228,8 @@ def get_events(
         events = events.drop("side", axis=1)
 
     # Add profit taking and stop loss multiples for vertical barrier calculations
-    events["pt"] = pt_sl[0]
-    events["sl"] = pt_sl[1]
+    events["pt"] = pt_sl_[0]
+    events["sl"] = pt_sl_[1]
 
     return events
 
