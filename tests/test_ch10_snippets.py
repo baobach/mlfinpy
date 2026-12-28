@@ -106,6 +106,21 @@ class TestCh10Snippets(unittest.TestCase):
         self.assertIsInstance(return_val, pd.Series)
         self.assertEqual(0, len(return_val))
 
+    def test_get_signal_flip_side(self):
+        """
+        Tests whether a probability below 0.5 skips the primary bet, not
+        take the opposite side.
+        """
+        prob = pd.Series([0.4, 0.4], index=self.prob.index[:2])
+        side = pd.Series([1, -1], index=self.prob.index[:2])
+
+        signal = get_signal(prob=prob, num_classes=2, pred=side)
+
+        self.assertTrue(
+            (signal == 0).all(),
+            f"expected no bet below p=0.5, got {signal.tolist()}",
+        )
+
     def test_avg_active_signals(self):
         """
         Tests the avg_active_signals function. Also implicitly tests the
