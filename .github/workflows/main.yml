@@ -57,6 +57,43 @@ jobs:
         run:
           poetry run make html --directory docs/
 
+  test-latest:
+    # The job above installs the versions pinned in poetry.lock, but
+    # `pip install mlfinpy` resolves the newest releases that pyproject.toml
+    # allows. Install without the lockfile and run the suite so API drift in
+    # dependencies (e.g. scikit-learn renaming check_X_y arguments, #14) shows
+    # up in CI instead of in users' environments.
+    runs-on: ubuntu-latest
+
+    name: Test with latest dependencies 🆕
+    timeout-minutes: 30
+
+    env:
+      OPENBLAS_NUM_THREADS: "1"
+      OMP_NUM_THREADS: "1"
+      MKL_NUM_THREADS: "1"
+      MPLBACKEND: "Agg"
+
+    steps:
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+
+      - name: Check-out repository
+        uses: actions/checkout@v7
+
+      - name: Install package with the newest allowed dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install --upgrade --upgrade-strategy eager . pytest
+
+      - name: Show resolved versions
+        run: python -m pip list
+
+      - name: Test with pytest
+        run: python -m pytest tests/ --durations=10
+
   package-smoke:
     # `poetry install` above installs every extra, so it cannot see a runtime
     # dependency that the published metadata leaves out (#27). Install the built

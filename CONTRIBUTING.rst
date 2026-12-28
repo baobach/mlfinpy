@@ -38,10 +38,11 @@ The project uses `uv <https://docs.astral.sh/uv/>`_ (Poetry also works with ``py
     $ git clone git@github.com:baobach/mlfinpy.git
     $ cd mlfinpy
     $ uv venv --python 3.11
-    $ uv pip install -e . "scikit-learn==1.5.2" pytest pytest-cov pre-commit
+    $ uv pip install -e . pytest pytest-cov pre-commit
     $ pre-commit install
 
-scikit-learn is pinned to the version in ``poetry.lock`` until #14 is fixed; newer versions fail the ensemble tests.
+This installs the newest dependency versions that ``pyproject.toml`` allows. CI runs the suite twice: with the versions
+pinned in ``poetry.lock`` and with the newest allowed versions.
 
 Run the tests with single-threaded BLAS. Several functions run their work in parallel processes through
 ``mp_pandas_obj``; letting every process also start a multi-threaded BLAS pool oversubscribes the CPU and can make the
