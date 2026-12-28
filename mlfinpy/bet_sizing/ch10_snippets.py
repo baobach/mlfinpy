@@ -45,8 +45,8 @@ def get_signal(prob, num_classes, pred=None):
 
     # Allow for bet size to be returned with or without side.
     if not isinstance(pred, type(None)):
-        # signal = side * size
-        bet_sizes = pred * (2 * norm.cdf(bet_sizes) - 1)
+        # signal = side * size; below the uniform probability, skip rather than flip the side
+        bet_sizes = pred * np.maximum(0.0, 2 * norm.cdf(bet_sizes) - 1)
     else:
         # signal = size only
         bet_sizes = bet_sizes.apply(lambda s: 2 * norm.cdf(s) - 1)
