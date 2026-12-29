@@ -14,14 +14,6 @@ replaced with well-formed label spans: 100 daily bars, each label ends two bars 
 * Purging removes the 2 labels before a test group (they end inside it) and the 2 labels after it (they start before
   its last label ends).
 * ``pct_embargo=0.05`` embargoes ``int(100 * 0.05) = 5`` labels after every test group that is not last (Snippet 7.2).
-
-Open problems in ``CombinatorialPurgedKFold`` are tracked in #23, numbered as in the issue:
-1. ``pct_embargo`` is not accepted (parameter is ``embargo``).
-2. ``split()`` uses positional ``Series[int]`` lookups on a labelled index.
-3. ``split()`` appends integer ``get_loc`` results; ``np.concatenate`` fails on a unique index.
-4. ``self.embargo = 0`` inside the loop overwrites the configured embargo.
-5. Leftover debug code after the loop raises once the generator is exhausted.
-6. ``_fill_backtest_paths`` receives the per-label list before concatenation (ragged ``np.array``).
 """
 
 import numpy as np
@@ -96,12 +88,6 @@ def test_first_split_purges_overlapping_labels(info_sets):
     np.testing.assert_array_equal(train, np.arange(36, 100))
 
 
-@pytest.mark.xfail(
-    strict=True,
-    raises=TypeError,
-    reason="#23 problems 1 and 4: pct_embargo is not accepted, and self.embargo = 0 overwrites the embargo "
-    "(also needs problems 3 and 5)",
-)
 def test_purge_and_embargo(info_sets):
     """
     pct_embargo=0.05 on 100 samples embargoes the 5 labels after every test group that is not at the end of the data.

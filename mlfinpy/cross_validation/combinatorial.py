@@ -50,11 +50,11 @@ class CombinatorialPurgedKFold(KFold):
         *samples_info_sets.index*: Time when the information extraction started.
         *samples_info_sets.value*: Time when the information extraction ended.
     pct_embargo : float, optional
-        Percent that determines the embargo size. Default is 1.
+        Percent that determines the embargo size. Default is 0.0.
     """
 
     def __init__(
-        self, n_splits: int = 3, n_test_splits: int = 2, samples_info_sets: pd.Series = None, embargo: int = 1
+        self, n_splits: int = 3, n_test_splits: int = 2, samples_info_sets: pd.Series = None, pct_embargo: float = 0.0
     ):
 
         if not isinstance(samples_info_sets, pd.Series):
@@ -62,7 +62,7 @@ class CombinatorialPurgedKFold(KFold):
         super(CombinatorialPurgedKFold, self).__init__(n_splits, shuffle=False, random_state=None)
 
         self.samples_info_sets = samples_info_sets
-        self.embargo = embargo
+        self.pct_embargo = pct_embargo
         self.n_test_splits = n_test_splits
         self.num_backtest_paths = _get_number_of_backtest_paths(self.n_splits, self.n_test_splits)
         self.backtest_paths = []  # Array of backtest paths
@@ -151,21 +151,16 @@ class CombinatorialPurgedKFold(KFold):
                 path.append({"train": None, "test": split_idx})
             self.backtest_paths.append(path)
 
-        for test_splits in combinatorial_test_ranges:
+        embargo = int(len(X) * self.pct_embargo)
 
-            # Embargo
-            self.embargo = 0
-            delta = self.samples_info_sets.iloc[0] - self.samples_info_sets.index[0]
-            embargo = delta * self.embargo
+        for test_splits in combinatorial_test_ranges:
 
             test_times = pd.Series(
                 index=[self.samples_info_sets.index[ix[0]] for ix in test_splits],
                 data=[
-                    (
-                        self.samples_info_sets.iloc[ix[1] - 1]
-                        if ix[1] + 1 >= X.shape[0]
-                        else self.samples_info_sets.iloc[ix[1] - 1] + embargo
-                    )
+                    self.samples_info_sets.iloc[
+                        (min(ix[1] + embargo, len(X)) if ix[1] < len(X) else ix[1]) - 1
+                    ]
                     for ix in test_splits
                 ],
             )
@@ -190,6 +185,7 @@ class CombinatorialPurgedKFold(KFold):
 
             train_indices = np.concatenate(train_indices)
             self._fill_backtest_paths(train_indices, test_splits)
+
             test_indices = np.array(test_indices)
 
             if len(np.intersect1d(train_indices, test_indices)) > 0:
