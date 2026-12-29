@@ -112,7 +112,7 @@ class CombinatorialPurgedKFold(KFold):
                 for path_el in path:
                     if path_el["train"] is None and split == path_el["test"] and found is False:
                         path_el["train"] = np.array(train_indices)
-                        path_el["test"] = list(range(split[0], split[-1]))
+                        path_el["test"] = list(range(split[0], split[1]))
                         found = True
 
     # noinspection PyPep8Naming
@@ -137,6 +137,7 @@ class CombinatorialPurgedKFold(KFold):
         if X.shape[0] != self.samples_info_sets.shape[0]:
             raise ValueError("X and the 'samples_info_sets' series param must be the same length")
 
+        self.backtest_paths = []
         test_ranges = [(ix[0], ix[-1] + 1) for ix in np.array_split(np.arange(X.shape[0]), self.n_splits)]
         splits_indices = {}
         for index, [start_ix, end_ix] in enumerate(test_ranges):
@@ -187,9 +188,8 @@ class CombinatorialPurgedKFold(KFold):
                     loc = np.asarray(loc, dtype=int)
                 train_indices.append(loc)
 
-            self._fill_backtest_paths(train_indices, test_splits)
-
             train_indices = np.concatenate(train_indices)
+            self._fill_backtest_paths(train_indices, test_splits)
             test_indices = np.array(test_indices)
 
             if len(np.intersect1d(train_indices, test_indices)) > 0:

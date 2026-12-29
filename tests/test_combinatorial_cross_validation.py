@@ -185,11 +185,6 @@ def test_split_generator_can_be_exhausted():
     _assert_disjoint(splits)
 
 
-@pytest.mark.xfail(
-    strict=True,
-    raises=ValueError,
-    reason="#23 problem 6: _fill_backtest_paths receives the unconcatenated per-label list (ragged np.array)",
-)
 def test_backtest_paths_hold_split_train_indices():
     """
     After the first split, both path elements it tests hold its 1-D train indices.
