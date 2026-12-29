@@ -14,14 +14,6 @@ replaced with well-formed label spans: 100 daily bars, each label ends two bars 
 * Purging removes the 2 labels before a test group (they end inside it) and the 2 labels after it (they start before
   its last label ends).
 * ``pct_embargo=0.05`` embargoes ``int(100 * 0.05) = 5`` labels after every test group that is not last (Snippet 7.2).
-
-Open problems in ``CombinatorialPurgedKFold`` are tracked in #23, numbered as in the issue:
-1. ``pct_embargo`` is not accepted (parameter is ``embargo``).
-2. ``split()`` uses positional ``Series[int]`` lookups on a labelled index.
-3. ``split()`` appends integer ``get_loc`` results; ``np.concatenate`` fails on a unique index.
-4. ``self.embargo = 0`` inside the loop overwrites the configured embargo.
-5. Leftover debug code after the loop raises once the generator is exhausted.
-6. ``_fill_backtest_paths`` receives the per-label list before concatenation (ragged ``np.array``).
 """
 
 import numpy as np
@@ -53,12 +45,6 @@ def _assert_disjoint(splits):
         assert np.intersect1d(train, test).size == 0
 
 
-@pytest.mark.xfail(
-    strict=True,
-    raises=ValueError,
-    reason="#23 problems 3, 5 and 6: integer get_loc results cannot be concatenated, the exhausted generator runs "
-    "leftover debug code, and backtest paths are filled from the unconcatenated list",
-)
 def test_test_times(info_sets):
     """
     CPCV(6, 2) yields C(6, 2) = 15 splits with the test groups of the book example, and phi[6, 2] = 5 backtest paths.
@@ -91,11 +77,6 @@ def test_test_times(info_sets):
     np.testing.assert_array_equal(cv_gen.backtest_paths[-1][-2]["train"], train_splits[-1])
 
 
-@pytest.mark.xfail(
-    strict=True,
-    raises=ValueError,
-    reason="#23 problem 3: split() appends integer get_loc results, np.concatenate fails on a unique index",
-)
 def test_first_split_purges_overlapping_labels(info_sets):
     """
     Split 0 tests groups 0-16 and 17-33 (interval day 0 to day 35); labels 34 and 35 start inside it and are purged.
@@ -107,12 +88,6 @@ def test_first_split_purges_overlapping_labels(info_sets):
     np.testing.assert_array_equal(train, np.arange(36, 100))
 
 
-@pytest.mark.xfail(
-    strict=True,
-    raises=TypeError,
-    reason="#23 problems 1 and 4: pct_embargo is not accepted, and self.embargo = 0 overwrites the embargo "
-    "(also needs problems 3 and 5)",
-)
 def test_purge_and_embargo(info_sets):
     """
     pct_embargo=0.05 on 100 samples embargoes the 5 labels after every test group that is not at the end of the data.
@@ -142,11 +117,6 @@ def test_purge_and_embargo(info_sets):
 
 
 @pytest.mark.filterwarnings("error:Series.__getitem__ treating keys as positions:FutureWarning")
-@pytest.mark.xfail(
-    strict=True,
-    raises=(FutureWarning, KeyError),  # pandas 2.2 deprecation; pandas 3 treats the integer key as a label
-    reason="#23 problem 2: positional Series[int] lookups on a DatetimeIndex (combinatorial.py:157,164,166)",
-)
 def test_split_uses_no_positional_label_lookup():
     """
     split must not rely on Series.__getitem__ with integer keys on a DatetimeIndex.
@@ -162,11 +132,6 @@ def test_split_uses_no_positional_label_lookup():
     np.testing.assert_array_equal(train, np.arange(38, 100))
 
 
-@pytest.mark.xfail(
-    strict=True,
-    raises=KeyError,
-    reason="#23 problem 2: positional Series[int] lookups fail on an integer index not starting at 0",
-)
 def test_split_integer_index_not_starting_at_zero():
     """
     Labels indexed by bar number 1000-1049, two per bar, each ending two bars later; same splits as the date case.
@@ -180,11 +145,6 @@ def test_split_integer_index_not_starting_at_zero():
 
 
 @pytest.mark.filterwarnings("ignore:Series.__getitem__ treating keys as positions:FutureWarning")
-@pytest.mark.xfail(
-    strict=True,
-    raises=ValueError,
-    reason="#23 problem 5: leftover debug code after the split loop raises once the generator is exhausted",
-)
 def test_split_generator_can_be_exhausted():
     """
     list(split(X)) returns all 15 splits.
@@ -200,11 +160,6 @@ def test_split_generator_can_be_exhausted():
     _assert_disjoint(splits)
 
 
-@pytest.mark.xfail(
-    strict=True,
-    raises=ValueError,
-    reason="#23 problem 6: _fill_backtest_paths receives the unconcatenated per-label list (ragged np.array)",
-)
 def test_backtest_paths_hold_split_train_indices():
     """
     After the first split, both path elements it tests hold its 1-D train indices.

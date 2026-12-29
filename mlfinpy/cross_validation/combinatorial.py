@@ -50,11 +50,11 @@ class CombinatorialPurgedKFold(KFold):
         *samples_info_sets.index*: Time when the information extraction started.
         *samples_info_sets.value*: Time when the information extraction ended.
     pct_embargo : float, optional
-        Percent that determines the embargo size. Default is 1.
+        Percent that determines the embargo size. Default is 0.0.
     """
 
     def __init__(
-        self, n_splits: int = 3, n_test_splits: int = 2, samples_info_sets: pd.Series = None, embargo: int = 1
+        self, n_splits: int = 3, n_test_splits: int = 2, samples_info_sets: pd.Series = None, pct_embargo: float = 0.0
     ):
 
         if not isinstance(samples_info_sets, pd.Series):
@@ -62,7 +62,7 @@ class CombinatorialPurgedKFold(KFold):
         super(CombinatorialPurgedKFold, self).__init__(n_splits, shuffle=False, random_state=None)
 
         self.samples_info_sets = samples_info_sets
-        self.embargo = embargo
+        self.pct_embargo = pct_embargo
         self.n_test_splits = n_test_splits
         self.num_backtest_paths = _get_number_of_backtest_paths(self.n_splits, self.n_test_splits)
         self.backtest_paths = []  # Array of backtest paths
@@ -112,7 +112,7 @@ class CombinatorialPurgedKFold(KFold):
                 for path_el in path:
                     if path_el["train"] is None and split == path_el["test"] and found is False:
                         path_el["train"] = np.array(train_indices)
-                        path_el["test"] = list(range(split[0], split[-1]))
+                        path_el["test"] = list(range(split[0], split[1]))
                         found = True
 
     # noinspection PyPep8Naming
@@ -137,6 +137,7 @@ class CombinatorialPurgedKFold(KFold):
         if X.shape[0] != self.samples_info_sets.shape[0]:
             raise ValueError("X and the 'samples_info_sets' series param must be the same length")
 
+        self.backtest_paths = []
         test_ranges = [(ix[0], ix[-1] + 1) for ix in np.array_split(np.arange(X.shape[0]), self.n_splits)]
         splits_indices = {}
         for index, [start_ix, end_ix] in enumerate(test_ranges):
@@ -150,21 +151,16 @@ class CombinatorialPurgedKFold(KFold):
                 path.append({"train": None, "test": split_idx})
             self.backtest_paths.append(path)
 
-        for test_splits in combinatorial_test_ranges:
+        embargo = int(len(X) * self.pct_embargo)
 
-            # Embargo
-            self.embargo = 0
-            delta = self.samples_info_sets[0] - self.samples_info_sets.index[0]
-            embargo = delta * self.embargo
+        for test_splits in combinatorial_test_ranges:
 
             test_times = pd.Series(
                 index=[self.samples_info_sets.index[ix[0]] for ix in test_splits],
                 data=[
-                    (
-                        self.samples_info_sets[ix[1] - 1]
-                        if ix[1] + 1 >= X.shape[0]
-                        else self.samples_info_sets[ix[1] - 1] + embargo
-                    )
+                    self.samples_info_sets.iloc[
+                        (min(ix[1] + embargo, len(X)) if ix[1] < len(X) else ix[1]) - 1
+                    ]
                     for ix in test_splits
                 ],
             )
@@ -177,35 +173,22 @@ class CombinatorialPurgedKFold(KFold):
 
             # Get indices
             train_indices = []
-            # for train_ix in train_times.index:
-            # train_indices.append(self.samples_info_sets.index.get_loc(train_ix))
             for train_ix in train_times.index.unique():
                 loc = self.samples_info_sets.index.get_loc(train_ix)
-                if not isinstance(loc, int):
+                if isinstance(loc, (int, np.integer)):
+                    loc = np.array([loc], dtype=int)
+                elif isinstance(loc, slice):
                     loc = np.arange(loc.start, loc.stop)
+                else:
+                    loc = np.asarray(loc, dtype=int)
                 train_indices.append(loc)
 
+            train_indices = np.concatenate(train_indices)
             self._fill_backtest_paths(train_indices, test_splits)
 
-            train_indices = np.concatenate(train_indices)
             test_indices = np.array(test_indices)
 
             if len(np.intersect1d(train_indices, test_indices)) > 0:
                 raise Exception("Train and test intersect")
 
             yield train_indices, test_indices
-
-        all_train = []
-        all_test = []
-        np.concatenate((train_indices, test_indices))
-        all_train.append(train_indices)
-        all_test.append(test_indices)
-
-        all_train = np.concatenate((all_train, train_indices))
-        all_test = np.concatenate((all_test, test_indices))
-
-        t = np.arange(0, len(X))
-        np.isin(t, all_train, invert=True).any()
-
-        t[np.isin(t, all_train, invert=True)]
-        all_train[np.isin(all_train, t, invert=True)]
