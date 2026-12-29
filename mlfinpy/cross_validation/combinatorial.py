@@ -177,12 +177,14 @@ class CombinatorialPurgedKFold(KFold):
 
             # Get indices
             train_indices = []
-            # for train_ix in train_times.index:
-            # train_indices.append(self.samples_info_sets.index.get_loc(train_ix))
             for train_ix in train_times.index.unique():
                 loc = self.samples_info_sets.index.get_loc(train_ix)
-                if not isinstance(loc, int):
+                if isinstance(loc, (int, np.integer)):
+                    loc = np.array([loc], dtype=int)
+                elif isinstance(loc, slice):
                     loc = np.arange(loc.start, loc.stop)
+                else:
+                    loc = np.asarray(loc, dtype=int)
                 train_indices.append(loc)
 
             self._fill_backtest_paths(train_indices, test_splits)

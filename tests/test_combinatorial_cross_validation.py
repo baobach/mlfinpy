@@ -91,11 +91,6 @@ def test_test_times(info_sets):
     np.testing.assert_array_equal(cv_gen.backtest_paths[-1][-2]["train"], train_splits[-1])
 
 
-@pytest.mark.xfail(
-    strict=True,
-    raises=ValueError,
-    reason="#23 problem 3: split() appends integer get_loc results, np.concatenate fails on a unique index",
-)
 def test_first_split_purges_overlapping_labels(info_sets):
     """
     Split 0 tests groups 0-16 and 17-33 (interval day 0 to day 35); labels 34 and 35 start inside it and are purged.
