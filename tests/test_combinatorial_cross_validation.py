@@ -53,12 +53,6 @@ def _assert_disjoint(splits):
         assert np.intersect1d(train, test).size == 0
 
 
-@pytest.mark.xfail(
-    strict=True,
-    raises=ValueError,
-    reason="#23 problems 3, 5 and 6: integer get_loc results cannot be concatenated, the exhausted generator runs "
-    "leftover debug code, and backtest paths are filled from the unconcatenated list",
-)
 def test_test_times(info_sets):
     """
     CPCV(6, 2) yields C(6, 2) = 15 splits with the test groups of the book example, and phi[6, 2] = 5 backtest paths.
@@ -165,11 +159,6 @@ def test_split_integer_index_not_starting_at_zero():
 
 
 @pytest.mark.filterwarnings("ignore:Series.__getitem__ treating keys as positions:FutureWarning")
-@pytest.mark.xfail(
-    strict=True,
-    raises=ValueError,
-    reason="#23 problem 5: leftover debug code after the split loop raises once the generator is exhausted",
-)
 def test_split_generator_can_be_exhausted():
     """
     list(split(X)) returns all 15 splits.

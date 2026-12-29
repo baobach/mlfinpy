@@ -196,18 +196,3 @@ class CombinatorialPurgedKFold(KFold):
                 raise Exception("Train and test intersect")
 
             yield train_indices, test_indices
-
-        all_train = []
-        all_test = []
-        np.concatenate((train_indices, test_indices))
-        all_train.append(train_indices)
-        all_test.append(test_indices)
-
-        all_train = np.concatenate((all_train, train_indices))
-        all_test = np.concatenate((all_test, test_indices))
-
-        t = np.arange(0, len(X))
-        np.isin(t, all_train, invert=True).any()
-
-        t[np.isin(t, all_train, invert=True)]
-        all_train[np.isin(all_train, t, invert=True)]
