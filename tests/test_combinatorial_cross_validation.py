@@ -142,11 +142,6 @@ def test_purge_and_embargo(info_sets):
 
 
 @pytest.mark.filterwarnings("error:Series.__getitem__ treating keys as positions:FutureWarning")
-@pytest.mark.xfail(
-    strict=True,
-    raises=(FutureWarning, KeyError),  # pandas 2.2 deprecation; pandas 3 treats the integer key as a label
-    reason="#23 problem 2: positional Series[int] lookups on a DatetimeIndex (combinatorial.py:157,164,166)",
-)
 def test_split_uses_no_positional_label_lookup():
     """
     split must not rely on Series.__getitem__ with integer keys on a DatetimeIndex.
@@ -162,11 +157,6 @@ def test_split_uses_no_positional_label_lookup():
     np.testing.assert_array_equal(train, np.arange(38, 100))
 
 
-@pytest.mark.xfail(
-    strict=True,
-    raises=KeyError,
-    reason="#23 problem 2: positional Series[int] lookups fail on an integer index not starting at 0",
-)
 def test_split_integer_index_not_starting_at_zero():
     """
     Labels indexed by bar number 1000-1049, two per bar, each ending two bars later; same splits as the date case.

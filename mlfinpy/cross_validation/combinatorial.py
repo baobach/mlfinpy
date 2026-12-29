@@ -154,16 +154,16 @@ class CombinatorialPurgedKFold(KFold):
 
             # Embargo
             self.embargo = 0
-            delta = self.samples_info_sets[0] - self.samples_info_sets.index[0]
+            delta = self.samples_info_sets.iloc[0] - self.samples_info_sets.index[0]
             embargo = delta * self.embargo
 
             test_times = pd.Series(
                 index=[self.samples_info_sets.index[ix[0]] for ix in test_splits],
                 data=[
                     (
-                        self.samples_info_sets[ix[1] - 1]
+                        self.samples_info_sets.iloc[ix[1] - 1]
                         if ix[1] + 1 >= X.shape[0]
-                        else self.samples_info_sets[ix[1] - 1] + embargo
+                        else self.samples_info_sets.iloc[ix[1] - 1] + embargo
                     )
                     for ix in test_splits
                 ],
